@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 650 Project | Interactive Mastery & Test Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#131b2e',
+                            950: '#070b14',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+        
+        /* Micro-interactions & Animations */
+        .step-checkbox {
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .step-checkbox:hover {
+            transform: translateY(-2px);
+        }
+        .step-checkbox:active {
+            transform: scale(0.9);
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-view {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Radial Progress Ring */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Glassmorphism */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .dark .glass-header {
+            background: rgba(7, 11, 20, 0.8);
+        }
+
+        /* Subtle Ambient Mesh Background */
+        .bg-mesh {
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+        }
+        .dark .bg-mesh {
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 bg-mesh text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-200/70 dark:border-slate-800/70 px-4 sm:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-black text-base shadow-lg shadow-indigo-500/30 ring-2 ring-white/20">
+                    650+
+                    <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white dark:border-slate-950"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-black text-lg sm:text-xl tracking-tight leading-none bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">THE 650 PROJECT</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-extrabold uppercase tracking-wider">Pro</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Dateless Mastery & Test Series OS</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Focus Timer Pill + Global Progress + Theme -->
+            <div class="flex items-center gap-2.5 sm:gap-4">
+                <!-- Mini Focus Pomodoro Pill -->
+                <div class="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <button onclick="togglePomodoro()" id="pomo-btn" class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition-colors flex items-center justify-center text-xs" title="Start/Pause 50m Study Sprint">
+                        <i class="fas fa-play" id="pomo-icon"></i>
+                    </button>
+                    <div class="text-left pr-1">
+                        <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-none">Focus Sprint</div>
+                        <div id="pomo-display" class="font-mono text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">50:00</div>
+                    </div>
+                    <button onclick="resetPomodoro()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[11px] px-1" title="Reset Timer">
+                        <i class="fas fa-rotate-right"></i>
+                    </button>
+                </div>
+
+                <!-- Overall Mastery Pill -->
+                <div class="hidden md:flex items-center gap-3 bg-white dark:bg-slate-900 px-4 py-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-right">
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none">Syllabus Mastery</div>
+                        <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5" id="global-mastery-text">0% (0/738)</div>
+                    </div>
+                    <div class="w-20 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="global-mastery-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="w-10 h-10 rounded-2xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition-all shadow-sm flex items-center justify-center" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Floating Segmented Navigation Bar -->
+    <nav class="sticky top-[69px] z-30 px-4 sm:px-8 py-3 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex justify-start md:justify-center">
+            <div class="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/90 shadow-lg shadow-slate-900/5 overflow-x-auto max-w-full">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn active flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25">
+                    <i class="fas fa-grid-2"></i> Overview
+                </button>
+                <button onclick="switchTab('schedule')" id="tab-schedule" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-route text-violet-500"></i> Test Roadmap <span class="px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-600 dark:text-violet-400 text-[10px]">25</span>
+                </button>
+                <button onclick="switchTab('biology')" id="tab-biology" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-dna text-emerald-500"></i> Biology <span class="text-[11px] opacity-60">32</span>
+                </button>
+                <button onclick="switchTab('chemistry')" id="tab-chemistry" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-flask text-amber-500"></i> Chemistry <span class="text-[11px] opacity-60">21</span>
+                </button>
+                <button onclick="switchTab('physics')" id="tab-physics" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-atom text-sky-500"></i> Physics <span class="text-[11px] opacity-60">29</span>
+                </button>
+                <button onclick="switchTab('logs')" id="tab-logs" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="fas fa-shield-virus text-rose-500"></i> Error Vault
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-2 pb-12">
+
+        <!-- VIEW 1: BENTO DASHBOARD & STREAK -->
+        <section id="view-dashboard" class="space-y-6 animate-view">
+            
+            <!-- Top Bento Row: Hero Banner + Quick Next Milestone Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Hero Banner (8 cols) -->
+                <div class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-800 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute right-0 top-0 w-80 h-80 bg-fuchsia-400/20 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                    <div class="absolute left-1/3 bottom-0 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl -mb-24 pointer-events-none"></div>
+                    
+                    <div class="relative z-10 space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold tracking-wide uppercase backdrop-blur-md border border-white/15">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Zero to 650+ Mission
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">One Chapter at a Time.<br><span class="text-indigo-200">No Dates. Pure Execution.</span></h2>
+                        <p class="text-indigo-100/90 text-xs sm:text-sm max-w-xl leading-relaxed">Complete the 9-step mastery loop per chapter and conquer all 25 sequential milestones in your test series roadmap.</p>
+                    </div>
+
+                    <div class="relative z-10 grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/15">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-indigo-200">Target Score</div>
+                            <div class="flex items-baseline gap-1 mt-0.5">
+                                <input type="number" id="target-total-score" value="680" min="0" max="720" class="w-14 bg-white/15 hover:bg-white/25 rounded-lg px-1.5 py-0.5 font-mono font-black text-lg sm:text-xl text-white focus:outline-none focus:ring-2 focus:ring-white transition-colors">
+                                <span class="text-xs text-indigo-200 font-semibold">/720</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-indigo-200">Mock Average</div>
+                            <div id="dashboard-avg-score" class="font-mono font-black text-lg sm:text-xl text-emerald-300 mt-1">-- <span class="text-xs font-normal text-indigo-200">/720</span></div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-indigo-200">Chapters Mastered</div>
+                            <div id="dashboard-mastered-chapters" class="font-mono font-black text-lg sm:text-xl text-amber-300 mt-1">0 <span class="text-xs font-normal text-indigo-200">/82</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Up Test Milestone Card (4 cols) -->
+                <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 text-[10px] font-extrabold uppercase tracking-wider">Up Next Milestone</span>
+                            <button onclick="switchTab('schedule')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Full Roadmap →</button>
+                        </div>
+                        <div id="next-milestone-box" class="mt-4">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                    <button onclick="switchTab('schedule')" class="mt-5 w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-indigo-600 dark:bg-slate-800 dark:hover:bg-indigo-600 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fas fa-clipboard-check"></i> Inspect Syllabus & Log Score
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subject Radial Mastery Bento Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Biology Card -->
+                <div onclick="switchTab('biology')" class="cursor-pointer group rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-emerald-500/5 hover:border-emerald-400/60 transition-all relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs uppercase tracking-wider">
+                                <i class="fas fa-dna"></i> Biology
+                            </div>
+                            <h3 class="font-black text-xl tracking-tight">32 Chapters</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">350+ / 360</span></p>
+                            <div class="pt-2">
+                                <span id="bio-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">0 / 288 Steps</span>
+                            </div>
+                        </div>
+                        <!-- Radial Ring -->
+                        <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                            <svg class="w-20 h-20" viewBox="0 0 80 80">
+                                <circle class="text-slate-100 dark:text-slate-800" stroke-width="7" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                                <circle id="bio-ring" class="progress-ring__circle text-emerald-500" stroke-width="7" stroke-dasharray="201.06" stroke-dashoffset="201.06" stroke-linecap="round" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                            </svg>
+                            <span id="bio-pct-badge" class="absolute font-mono font-black text-sm text-slate-800 dark:text-white">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chemistry Card -->
+                <div onclick="switchTab('chemistry')" class="cursor-pointer group rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-amber-500/5 hover:border-amber-400/60 transition-all relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-2 text-amber-600 dark:text-amber-400 font-extrabold text-xs uppercase tracking-wider">
+                                <i class="fas fa-flask"></i> Chemistry
+                            </div>
+                            <h3 class="font-black text-xl tracking-tight">21 Chapters</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">165+ / 180</span></p>
+                            <div class="pt-2">
+                                <span id="chem-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">0 / 189 Steps</span>
+                            </div>
+                        </div>
+                        <!-- Radial Ring -->
+                        <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                            <svg class="w-20 h-20" viewBox="0 0 80 80">
+                                <circle class="text-slate-100 dark:text-slate-800" stroke-width="7" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                                <circle id="chem-ring" class="progress-ring__circle text-amber-500" stroke-width="7" stroke-dasharray="201.06" stroke-dashoffset="201.06" stroke-linecap="round" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                            </svg>
+                            <span id="chem-pct-badge" class="absolute font-mono font-black text-sm text-slate-800 dark:text-white">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physics Card -->
+                <div onclick="switchTab('physics')" class="cursor-pointer group rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-sky-500/5 hover:border-sky-400/60 transition-all relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-2 text-sky-600 dark:text-sky-400 font-extrabold text-xs uppercase tracking-wider">
+                                <i class="fas fa-atom"></i> Physics
+                            </div>
+                            <h3 class="font-black text-xl tracking-tight">29 Chapters</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">165+ / 180</span></p>
+                            <div class="pt-2">
+                                <span id="phy-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono text-xs font-bold">0 / 261 Steps</span>
+                            </div>
+                        </div>
+                        <!-- Radial Ring -->
+                        <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                            <svg class="w-20 h-20" viewBox="0 0 80 80">
+                                <circle class="text-slate-100 dark:text-slate-800" stroke-width="7" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                                <circle id="phy-ring" class="progress-ring__circle text-sky-500" stroke-width="7" stroke-dasharray="201.06" stroke-dashoffset="201.06" stroke-linecap="round" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40"/>
+                            </svg>
+                            <span id="phy-pct-badge" class="absolute font-mono font-black text-sm text-slate-800 dark:text-white">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Analytics Chart + 30-Session Streak + Motivation -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Test Score Trajectory Chart (5 cols) -->
+                <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i class="fas fa-chart-line text-indigo-500"></i> Score Trajectory
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Visualizing your logged test scores out of 720</p>
+                        </div>
+                        <span class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-2.5 py-1 rounded-lg">Goal: 650+</span>
+                    </div>
+                    <div id="score-chart-container" class="w-full h-44 bg-slate-50/80 dark:bg-slate-850/80 rounded-2xl border border-slate-100 dark:border-slate-800 p-3 flex items-center justify-center relative overflow-hidden">
+                        <!-- SVG Chart rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- 30-Session Consistency Grid (4 cols) -->
+                <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i class="fas fa-fire text-orange-500"></i> 30-Session Streak
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tap after each study block</p>
+                        </div>
+                        <span id="streak-counter-badge" class="px-2.5 py-1 rounded-xl bg-orange-100 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 font-mono text-xs font-bold">
+                            0/30
+                        </span>
+                    </div>
+                    <div id="streak-grid" class="grid grid-cols-6 gap-2">
+                        <!-- Generated via JS -->
+                    </div>
+                </div>
+
+                <!-- Note to Future Me (3 cols) -->
+                <div class="lg:col-span-3 rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
+                    <div>
+                        <h3 class="font-extrabold text-base flex items-center gap-2 mb-1">
+                            <i class="fas fa-quote-left text-violet-500"></i> Why 650+?
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2.5">Anchor your daily discipline.</p>
+                        <textarea id="motivation-note" rows="4" placeholder="Write your personal commitment or note to your future self..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                    </div>
+                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <span>Consistency beats intensity</span>
+                        <i class="fas fa-sparkles text-amber-400"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: TEST SERIES ROADMAP (DATELESS SCHEDULE) -->
+        <section id="view-schedule" class="hidden space-y-6 animate-view">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-1">
+                        <i class="fas fa-flag-checkered"></i> Sequential Test Milestones
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black tracking-tight">Leader Test Series Roadmap</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">25 structured tests without calendar dates. Expand any milestone to inspect subject topics & record marks.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-2xl">
+                    <button onclick="filterTests('ALL', this)" class="test-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">All (25)</button>
+                    <button onclick="filterTests('MINOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Minor (12)</button>
+                    <button onclick="filterTests('SEMI', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Semi-Major (2)</button>
+                    <button onclick="filterTests('MAJOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Full Major (11)</button>
+                </div>
+            </div>
+
+            <div id="test-series-container" class="space-y-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3, 4, 5: SUBJECT CHAPTER TRACKERS -->
+        <section id="view-subject" class="hidden space-y-6 animate-view">
+            <!-- Subject Header & Filter Controls -->
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <span id="subject-icon-badge" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg"></span>
+                        <div>
+                            <h2 id="subject-title" class="text-xl sm:text-2xl font-black tracking-tight">Subject Tracker</h2>
+                            <p id="subject-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tick a box only when that step is 100% completed.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-2xl self-start md:self-auto">
+                        <button onclick="setClassFilter('ALL')" id="cls-btn-ALL" class="cls-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">All Chapters</button>
+                        <button onclick="setClassFilter('11')" id="cls-btn-11" class="cls-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">Class 11</button>
+                        <button onclick="setClassFilter('12')" id="cls-btn-12" class="cls-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">Class 12</button>
+                    </div>
+                </div>
+
+                <!-- Search & Legend -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="relative w-full lg:w-80">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="chapter-search" oninput="renderSubjectChapters()" placeholder="Filter chapters by name..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Lec</b> Lecture</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Not</b> Notes</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">NC</b> NCERT</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">PYQ</b> Past Qs</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">DPP</b> Module</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Tst</b> Ch. Test</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">R1–R3</b> Revisions</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chapters List -->
+            <div id="chapters-list-container" class="space-y-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 6: ERROR VAULT (MISTAKES & WEAK SPOTS) -->
+        <section id="view-logs" class="hidden space-y-6 animate-view">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Weak Chapters Fixer -->
+                <div class="rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-black flex items-center gap-2 text-rose-600 dark:text-rose-400">
+                                <i class="fas fa-wrench"></i> Weak Chapters & Fix Plan
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Turn weak topics into high-yield strengths before mocks.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addWeakTopic(event)" class="space-y-2.5 bg-slate-50 dark:bg-slate-850 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" id="weak-chapter-input" required placeholder="Chapter Name" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <input type="text" id="weak-topic-input" required placeholder="Specific Weak Concept" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="weak-plan-input" required placeholder="Actionable Fix Plan (e.g., 40 PYQs + Formula Sheet)" class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shadow-sm">Add</button>
+                        </div>
+                    </form>
+
+                    <div id="weak-topics-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Mistake & Forgotten Facts/Formulas Notebook -->
+                <div class="rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-lg font-black flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                            <i class="fas fa-lightbulb"></i> Mistake & Volatile Facts Vault
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Capture test blunders, NCERT lines, reactions, and tricky formulas.</p>
+                    </div>
+
+                    <form onsubmit="addMistakeEntry(event)" class="space-y-2.5 bg-slate-50 dark:bg-slate-850 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" id="mistake-chapter-input" required placeholder="Subject / Chapter" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="mistake-wrong-input" required placeholder="Trap / Mistake Made" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="mistake-correct-input" required placeholder="Correct Concept / NCERT Fact / Formula" class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors shadow-sm">Save</button>
+                        </div>
+                    </form>
+
+                    <div id="mistakes-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 border border-white/10">
+            <i class="fas fa-check-circle text-emerald-400 dark:text-emerald-600 text-sm"></i>
+            <span id="toast-msg">Progress updated!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. COMPLETE SYLLABUS DATA (82 CHAPTERS)
+        // ==========================================
+        const SYLLABUS = {
+            biology: [
+                { id: 'bio-1', num: 1, cls: '11', name: 'The Living World' },
+                { id: 'bio-2', num: 2, cls: '11', name: 'Biological Classification' },
+                { id: 'bio-3', num: 3, cls: '11', name: 'Plant Kingdom' },
+                { id: 'bio-4', num: 4, cls: '11', name: 'Animal Kingdom' },
+                { id: 'bio-5', num: 5, cls: '11', name: 'Morphology of Flowering Plants' },
+                { id: 'bio-6', num: 6, cls: '11', name: 'Anatomy of Flowering Plants' },
+                { id: 'bio-7', num: 7, cls: '11', name: 'Structural Organisation in Animals' },
+                { id: 'bio-8', num: 8, cls: '11', name: 'Cell: The Unit of Life' },
+                { id: 'bio-9', num: 9, cls: '11', name: 'Biomolecules' },
+                { id: 'bio-10', num: 10, cls: '11', name: 'Cell Cycle and Cell Division' },
+                { id: 'bio-11', num: 11, cls: '11', name: 'Photosynthesis in Higher Plants' },
+                { id: 'bio-12', num: 12, cls: '11', name: 'Respiration in Plants' },
+                { id: 'bio-13', num: 13, cls: '11', name: 'Plant Growth and Development' },
+                { id: 'bio-14', num: 14, cls: '11', name: 'Breathing and Exchange of Gases' },
+                { id: 'bio-15', num: 15, cls: '11', name: 'Body Fluids and Circulation' },
+                { id: 'bio-16', num: 16, cls: '11', name: 'Excretory Products and Their Elimination' },
+                { id: 'bio-17', num: 17, cls: '11', name: 'Locomotion and Movement' },
+                { id: 'bio-18', num: 18, cls: '11', name: 'Neural Control and Coordination' },
+                { id: 'bio-19', num: 19, cls: '11', name: 'Chemical Coordination and Integration' },
+                { id: 'bio-20', num: 20, cls: '12', name: 'Sexual Reproduction in Flowering Plants' },
+                { id: 'bio-21', num: 21, cls: '12', name: 'Human Reproduction' },
+                { id: 'bio-22', num: 22, cls: '12', name: 'Reproductive Health' },
+                { id: 'bio-23', num: 23, cls: '12', name: 'Principles of Inheritance and Variation' },
+                { id: 'bio-24', num: 24, cls: '12', name: 'Molecular Basis of Inheritance' },
+                { id: 'bio-25', num: 25, cls: '12', name: 'Evolution' },
+                { id: 'bio-26', num: 26, cls: '12', name: 'Human Health and Disease' },
+                { id: 'bio-27', num: 27, cls: '12', name: 'Microbes in Human Welfare' },
+                { id: 'bio-28', num: 28, cls: '12', name: 'Biotechnology: Principles and Processes' },
+                { id: 'bio-29', num: 29, cls: '12', name: 'Biotechnology and Its Applications' },
+                { id: 'bio-30', num: 30, cls: '12', name: 'Organisms and Populations' },
+                { id: 'bio-31', num: 31, cls: '12', name: 'Ecosystem' },
+                { id: 'bio-32', num: 32, cls: '12', name: 'Biodiversity and Conservation' }
+            ],
+            chemistry: [
+                { id: 'chem-1', num: 1, cls: '11', name: 'Some Basic Concepts of Chemistry' },
+                { id: 'chem-2', num: 2, cls: '11', name: 'Structure of Atom' },
+                { id: 'chem-3', num: 3, cls: '11', name: 'Classification of Elements and Periodicity' },
+                { id: 'chem-4', num: 4, cls: '11', name: 'Chemical Bonding and Molecular Structure' },
+                { id: 'chem-5', num: 5, cls: '11', name: 'Chemical Thermodynamics' },
+                { id: 'chem-6', num: 6, cls: '11', name: 'Equilibrium' },
+                { id: 'chem-7', num: 7, cls: '11', name: 'Redox Reactions' },
+                { id: 'chem-8', num: 8, cls: '11', name: 'Organic Chemistry: Basic Principles and Purification' },
+                { id: 'chem-9', num: 9, cls: '11', name: 'Hydrocarbons' },
+                { id: 'chem-10', num: 10, cls: '12', name: 'Solutions' },
+                { id: 'chem-11', num: 11, cls: '12', name: 'Electrochemistry' },
+                { id: 'chem-12', num: 12, cls: '12', name: 'Chemical Kinetics' },
+                { id: 'chem-13', num: 13, cls: '12', name: 'p-Block Elements' },
+                { id: 'chem-14', num: 14, cls: '12', name: 'd- and f-Block Elements' },
+                { id: 'chem-15', num: 15, cls: '12', name: 'Coordination Compounds' },
+                { id: 'chem-16', num: 16, cls: '12', name: 'Haloalkanes and Haloarenes' },
+                { id: 'chem-17', num: 17, cls: '12', name: 'Alcohols, Phenols and Ethers' },
+                { id: 'chem-18', num: 18, cls: '12', name: 'Aldehydes, Ketones and Carboxylic Acids' },
+                { id: 'chem-19', num: 19, cls: '12', name: 'Amines' },
+                { id: 'chem-20', num: 20, cls: '12', name: 'Biomolecules' },
+                { id: 'chem-21', num: 21, cls: '12', name: 'Principles Related to Practical Chemistry' }
+            ],
+            physics: [
+                { id: 'phy-1', num: 1, cls: '11', name: 'Units and Measurements' },
+                { id: 'phy-2', num: 2, cls: '11', name: 'Motion in a Straight Line' },
+                { id: 'phy-3', num: 3, cls: '11', name: 'Motion in a Plane' },
+                { id: 'phy-4', num: 4, cls: '11', name: 'Laws of Motion' },
+                { id: 'phy-5', num: 5, cls: '11', name: 'Work, Energy and Power' },
+                { id: 'phy-6', num: 6, cls: '11', name: 'System of Particles and Rotational Motion' },
+                { id: 'phy-7', num: 7, cls: '11', name: 'Gravitation' },
+                { id: 'phy-8', num: 8, cls: '11', name: 'Mechanical Properties of Solids' },
+                { id: 'phy-9', num: 9, cls: '11', name: 'Mechanical Properties of Fluids' },
+                { id: 'phy-10', num: 10, cls: '11', name: 'Thermal Properties of Matter' },
+                { id: 'phy-11', num: 11, cls: '11', name: 'Thermodynamics' },
+                { id: 'phy-12', num: 12, cls: '11', name: 'Kinetic Theory' },
+                { id: 'phy-13', num: 13, cls: '11', name: 'Oscillations' },
+                { id: 'phy-14', num: 14, cls: '11', name: 'Waves' },
+                { id: 'phy-15', num: 15, cls: '12', name: 'Electric Charges and Fields' },
+                { id: 'phy-16', num: 16, cls: '12', name: 'Electrostatic Potential and Capacitance' },
+                { id: 'phy-17', num: 17, cls: '12', name: 'Current Electricity' },
+                { id: 'phy-18', num: 18, cls: '12', name: 'Moving Charges and Magnetism' },
+                { id: 'phy-19', num: 19, cls: '12', name: 'Magnetism and Matter' },
+                { id: 'phy-20', num: 20, cls: '12', name: 'Electromagnetic Induction' },
+                { id: 'phy-21', num: 21, cls: '12', name: 'Alternating Current' },
+                { id: 'phy-22', num: 22, cls: '12', name: 'Electromagnetic Waves' },
+                { id: 'phy-23', num: 23, cls: '12', name: 'Ray Optics and Optical Instruments' },
+                { id: 'phy-24', num: 24, cls: '12', name: 'Wave Optics' },
+                { id: 'phy-25', num: 25, cls: '12', name: 'Dual Nature of Radiation and Matter' },
+                { id: 'phy-26', num: 26, cls: '12', name: 'Atoms' },
+                { id: 'phy-27', num: 27, cls: '12', name: 'Nuclei' },
+                { id: 'phy-28', num: 28, cls: '12', name: 'Semiconductor Electronics' },
+                { id: 'phy-29', num: 29, cls: '12', name: 'Experimental Skills (Practicals)' }
+            ]
+        };
+
+        const STEPS = [
+            { key: 'lec', label: 'Lec', full: 'Lecture Watched' },
+            { key: 'not', label: 'Not', full: 'Short Notes & Formulas Ready' },
+            { key: 'nc', label: 'NC', full: 'NCERT Line-by-Line Read' },
+            { key: 'pyq', label: 'PYQ', full: 'Previous Year Questions Solved' },
+            { key: 'dpp', label: 'DPP', full: 'Module & DPP Finished' },
+            { key: 'tst', label: 'Tst', full: 'Chapter Test Attempted' },
+            { key: 'r1', label: 'R1', full: 'Revision 1 (Within 7 Days)' },
+            { key: 'r2', label: 'R2', full: 'Revision 2 (Around 30 Days)' },
+            { key: 'r3', label: 'R3', full: 'Revision 3 (Pre-Full Mocks)' }
+        ];
+
+        // ==========================================
+        // 2. DATELESS TEST SERIES ROADMAP (25 TESTS)
+        // ==========================================
+        const TEST_SCHEDULE = [
+            {
+                id: 'MINOR-1', title: 'Minor Test 1', type: 'MINOR', subtitle: 'Milestone 1 • Foundation & Cell Biology',
+                physics: ['Basic Mathematics Used in Physics', 'Vectors', 'Electrostatics'],
+                chemistry: ['Chemical Kinetics', 'Solutions'],
+                biology: ['Structural Organisation in Animals (Animal Tissue + Frog + Cockroach)', 'Cell: The Unit of Life', 'Cell Cycle and Cell Division', 'Biomolecules']
+            },
+            {
+                id: 'MINOR-2', title: 'Minor Test 2', type: 'MINOR', subtitle: 'Milestone 2 • Reproduction & Core Physical/Coord',
+                physics: ['Units, Dimensions and Measurement', 'Kinematics', 'Current Electricity'],
+                chemistry: ['Electrochemistry', 'Coordination Compounds'],
+                biology: ['Sexual Reproduction in Flowering Plants', 'Human Reproduction', 'Reproductive Health']
+            },
+            {
+                id: 'MINOR-3', title: 'Minor Test 3', type: 'MINOR', subtitle: 'Milestone 3 • Diversity & Mechanics/Blocks',
+                physics: ['Laws of Motion and Friction', 'Work, Energy and Power', 'Capacitor'],
+                chemistry: ['d- and f-Block Elements', 'p-Block Elements (Group 13 to 18)', 'Chemical Kinetics', 'Solutions'],
+                biology: ['The Living World', 'Biological Classification', 'Plant Kingdom', 'Animal Kingdom']
+            },
+            {
+                id: 'MINOR-4', title: 'Minor Test 4', type: 'MINOR', subtitle: 'Milestone 4 • Genetics & Electrodynamics/Isomerism',
+                physics: ['Basic Mathematics Used in Physics', 'Vectors', 'Units, Dimensions and Measurement', 'Kinematics', 'Laws of Motion and Friction', 'Work, Energy and Power', 'Electrostatics', 'Current Electricity', 'Capacitor'],
+                chemistry: ['Optical Isomerism', 'Haloalkanes and Haloarenes', 'Electrochemistry', 'Coordination Compounds'],
+                biology: ['Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Human Reproduction']
+            },
+            {
+                id: 'MINOR-5', title: 'Minor Test 5', type: 'MINOR', subtitle: 'Milestone 5 • Plant Morphology/Anatomy & Magnetism',
+                physics: ['Circular Motion', 'Magnetic Effect of Current and Magnetism'],
+                chemistry: ['Alcohols, Phenols and Ethers', 'Aldehydes, Ketones and Carboxylic Acids', 'd- and f-Block Elements'],
+                biology: ['Morphology of Flowering Plants', 'Anatomy of Flowering Plants', 'Animal Kingdom', 'The Living World']
+            },
+            {
+                id: 'MINOR-6', title: 'Minor Test 6', type: 'MINOR', subtitle: 'Milestone 6 • Biotech, Microbes & Rotational/EMI',
+                physics: ['Collisions and Centre of Mass', 'Rotational Motion', 'Electromagnetic Induction'],
+                chemistry: ['Amines', 'Biomolecules', 'Purification', 'Quantitative and Qualitative Analysis', 'Haloalkanes and Haloarenes', 'Alcohols, Phenols and Ethers'],
+                biology: ['Microbes in Human Welfare', 'Biotechnology: Principles and Processes', 'Biotechnology and Its Applications', 'Molecular Basis of Inheritance']
+            },
+            {
+                id: 'MINOR-7', title: 'Minor Test 7', type: 'MINOR', subtitle: 'Milestone 7 • Plant Physiology & Fluids/AC/EMW',
+                physics: ['Gravitation', 'Properties of Matter and Fluid Mechanics', 'Alternating Current', 'Electromagnetic Waves'],
+                chemistry: ['Some Basic Concepts of Chemistry (Mole Concept)', 'Structure of Atom'],
+                biology: ['Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development', 'Biological Classification', 'Plant Kingdom']
+            },
+            {
+                id: 'MINOR-8', title: 'Minor Test 8', type: 'MINOR', subtitle: 'Milestone 8 • Evolution, Health & Bonding/Periodic',
+                physics: ['Circular Motion', 'Collisions and Centre of Mass', 'Rotational Motion', 'Gravitation', 'Properties of Matter and Fluid Mechanics', 'Magnetic Effect of Current and Magnetism', 'Electromagnetic Induction', 'Alternating Current', 'Electromagnetic Waves'],
+                chemistry: ['Classification of Elements and Periodicity (Periodic Table)', 'Chemical Bonding and Molecular Structure'],
+                biology: ['Evolution', 'Principles of Inheritance and Variation', 'Human Health and Disease']
+            },
+            {
+                id: 'MINOR-9', title: 'Minor Test 9', type: 'MINOR', subtitle: 'Milestone 9 • Human Physiology I & Optics/Thermal',
+                physics: ['Thermal Physics', 'Ray Optics and Optical Instruments'],
+                chemistry: ['Chemical Equilibrium', 'Ionic Equilibrium', 'Some Basic Concepts of Chemistry (Mole Concept)', 'Structure of Atom'],
+                biology: ['Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Excretory Products and Their Elimination', 'Structural Organisation in Animals (Animal Tissue + Frog + Cockroach)', 'Cell: The Unit of Life', 'Cell Cycle and Cell Division']
+            },
+            {
+                id: 'MINOR-10', title: 'Minor Test 10', type: 'MINOR', subtitle: 'Milestone 10 • Ecology & Oscillations/Waves/Thermo',
+                physics: ['Oscillations', 'Wave Motion', 'Wave Optics', 'Experimental Skills - XI'],
+                chemistry: ['Chemical Thermodynamics', 'Redox Reactions', 'Classification of Elements and Periodicity (Periodic Table)', 'Chemical Bonding and Molecular Structure'],
+                biology: ['Organisms and Populations', 'Microbes in Human Welfare', 'Evolution']
+            },
+            {
+                id: 'MINOR-11', title: 'Minor Test 11', type: 'MINOR', subtitle: 'Milestone 11 • Neural/Locomotion & Modern Physics',
+                physics: ['Modern Physics', 'Semiconductor Electronics', 'Experimental Skills - XII'],
+                chemistry: ['Classification and Nomenclature', 'Isomerism', 'Chemical Equilibrium', 'Ionic Equilibrium', 'Principles Related to Practical Chemistry (Physical Chemistry)'],
+                biology: ['Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration', 'Biomolecules', 'Morphology of Flowering Plants', 'Anatomy of Flowering Plants']
+            },
+            {
+                id: 'MINOR-12', title: 'Minor Test 12', type: 'MINOR', subtitle: 'Milestone 12 • Ecosystem/Biodiversity & GOC/Hydrocarbons',
+                physics: ['Thermal Physics', 'Oscillations', 'Wave Motion', 'Ray Optics and Optical Instruments', 'Wave Optics', 'Modern Physics', 'Semiconductor Electronics'],
+                chemistry: ['General Organic Chemistry', 'Hydrocarbons', 'Principles Related to Practical Chemistry (Inorganic Chemistry)', 'Principles Related to Practical Chemistry (Physical Chemistry)'],
+                biology: ['Ecosystem', 'Biodiversity and Conservation', 'Human Health and Disease']
+            },
+            {
+                id: 'SEMI-1', title: 'Semi Major Test 1', type: 'SEMI', subtitle: 'Milestone 13 • Half-Syllabus Consolidation Set A',
+                physics: ['Basic Mathematics Used in Physics', 'Vectors', 'Units, Dimensions and Measurement', 'Kinematics', 'Laws of Motion and Friction', 'Work, Energy and Power', 'Circular Motion', 'Collisions and Centre of Mass', 'Rotational Motion', 'Electrostatics', 'Current Electricity', 'Capacitor', 'Magnetic Effect of Current and Magnetism', 'Electromagnetic Induction', 'Experimental Skills - XI'],
+                chemistry: ['Chemical Kinetics', 'Solutions', 'Electrochemistry', 'Coordination Compounds', 'd- and f-Block Elements', 'p-Block Elements (Group 13 to 18)', 'Optical Isomerism', 'Haloalkanes and Haloarenes', 'Alcohols, Phenols and Ethers', 'Aldehydes, Ketones and Carboxylic Acids', 'Amines', 'Biomolecules', 'Purification', 'Quantitative and Qualitative Analysis', 'Principles Related to Practical Chemistry (Physical Chemistry)'],
+                biology: ['The Living World', 'Biological Classification', 'Plant Kingdom', 'Morphology of Flowering Plants', 'Animal Kingdom', 'Structural Organisation in Animals', 'Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Biomolecules', 'Anatomy of Flowering Plants', 'Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development', 'Cell: The Unit of Life', 'Cell Cycle and Cell Division', 'Excretory Products and Their Elimination', 'Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration']
+            },
+            {
+                id: 'SEMI-2', title: 'Semi Major Test 2', type: 'SEMI', subtitle: 'Milestone 14 • Half-Syllabus Consolidation Set B',
+                physics: ['Gravitation', 'Thermal Physics', 'Properties of Matter and Fluid Mechanics', 'Oscillations', 'Wave Motion', 'Alternating Current', 'Electromagnetic Waves', 'Ray Optics and Optical Instruments', 'Wave Optics', 'Modern Physics', 'Semiconductor Electronics', 'Experimental Skills - XII'],
+                chemistry: ['Some Basic Concepts of Chemistry (Mole Concept)', 'Structure of Atom', 'Classification of Elements and Periodicity (Periodic Table)', 'Chemical Bonding and Molecular Structure', 'Chemical Equilibrium', 'Ionic Equilibrium', 'Chemical Thermodynamics', 'Redox Reactions', 'Classification and Nomenclature', 'Isomerism', 'General Organic Chemistry', 'Hydrocarbons', 'Principles Related to Practical Chemistry (Inorganic Chemistry)', 'Principles Related to Practical Chemistry (Physical Chemistry)'],
+                biology: ['Sexual Reproduction in Flowering Plants', 'Human Reproduction', 'Reproductive Health', 'Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Microbes in Human Welfare', 'Biotechnology: Principles and Processes', 'Biotechnology and Its Applications', 'Human Health and Disease', 'Evolution', 'Organisms and Populations', 'Ecosystem', 'Biodiversity and Conservation']
+            }
+        ];
+
+        // Append Major Tests 1 to 11 (Full Syllabus)
+        for (let i = 1; i <= 11; i++) {
+            TEST_SCHEDULE.push({
+                id: `MAJOR-${i}`,
+                title: `Major Test ${i}`,
+                type: 'MAJOR',
+                subtitle: `Milestone ${14 + i} • Complete NEET Full Syllabus Mock`,
+                physics: ['Full Syllabus (Class 11 & Class 12 Physics)'],
+                chemistry: ['Full Syllabus (Physical, Inorganic & Organic Chemistry)'],
+                biology: ['Full Syllabus (Botany & Zoology - NCERT Complete)']
+            });
+        }
+
+        // ==========================================
+        // 3. APPLICATION STATE
+        // ==========================================
+        const appState = {
+            activeTab: 'dashboard',
+            activeSubject: 'biology',
+            classFilter: 'ALL',
+            testFilter: 'ALL',
+            chapterProgress: {},
+            testScores: {},
+            streak: Array(30).fill(false),
+            weakTopics: [],
+            mistakes: []
+        };
+
+        // Initialize empty progress for all 82 chapters
+        Object.values(SYLLABUS).flat().forEach(ch => {
+            appState.chapterProgress[ch.id] = {
+                lec: false, not: false, nc: false, pyq: false, dpp: false,
+                tst: false, r1: false, r2: false, r3: false, score: ''
+            };
+        });
+
+        // Initialize empty records for all 25 tests
+        TEST_SCHEDULE.forEach(t => {
+            appState.testScores[t.id] = { score: '', completed: false };
+        });
+
+        // ==========================================
+        // 4. UI NAVIGATION, POMODORO & THEME TOGGLE
+        // ==========================================
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Built-in 50-Minute Study Sprint Timer
+        let pomoSeconds = 50 * 60;
+        let pomoInterval = null;
+
+        function updatePomoDisplay() {
+            const m = Math.floor(pomoSeconds / 60).toString().padStart(2, '0');
+            const s = (pomoSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('pomo-display').textContent = `${m}:${s}`;
+        }
+
+        function togglePomodoro() {
+            const icon = document.getElementById('pomo-icon');
+            if (pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                icon.className = 'fas fa-play';
+            } else {
+                icon.className = 'fas fa-pause';
+                pomoInterval = setInterval(() => {
+                    if (pomoSeconds > 0) {
+                        pomoSeconds--;
+                        updatePomoDisplay();
+                    } else {
+                        clearInterval(pomoInterval);
+                        pomoInterval = null;
+                        icon.className = 'fas fa-play';
+                        showToast('50-minute focus sprint complete! Log a streak block!');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomodoro() {
+            if (pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                document.getElementById('pomo-icon').className = 'fas fa-play';
+            }
+            pomoSeconds = 50 * 60;
+            updatePomoDisplay();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            // Update Nav Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/25');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/25');
+            }
+
+            // Hide all sections
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-schedule').classList.add('hidden');
+            document.getElementById('view-subject').classList.add('hidden');
+            document.getElementById('view-logs').classList.add('hidden');
+
+            if (tabName === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                updateMetrics();
+            } else if (tabName === 'schedule') {
+                document.getElementById('view-schedule').classList.remove('hidden');
+                renderTestSeries();
+            } else if (['biology', 'chemistry', 'physics'].includes(tabName)) {
+                appState.activeSubject = tabName;
+                appState.classFilter = 'ALL';
+                document.getElementById('chapter-search').value = '';
+                updateClassFilterButtons();
+                setupSubjectHeader(tabName);
+                document.getElementById('view-subject').classList.remove('hidden');
+                renderSubjectChapters();
+            } else if (tabName === 'logs') {
+                document.getElementById('view-logs').classList.remove('hidden');
+                renderLogs();
+            }
+        }
+
+        // ==========================================
+        // 5. DASHBOARD, RADIAL RINGS & SCORE CHART
+        // ==========================================
+        function renderStreakGrid() {
+            const grid = document.getElementById('streak-grid');
+            grid.innerHTML = '';
+            let completedCount = 0;
+
+            appState.streak.forEach((done, index) => {
+                if (done) completedCount++;
+                const btn = document.createElement('button');
+                btn.onclick = () => toggleStreak(index);
+                btn.className = `step-checkbox h-10 rounded-xl border flex flex-col items-center justify-center font-mono font-bold text-[10px] transition-all ${
+                    done 
+                    ? 'bg-gradient-to-br from-orange-500 to-amber-500 border-orange-400 text-white shadow-sm shadow-orange-500/25' 
+                    : 'bg-slate-50 dark:bg-slate-850 border-slate-200/80 dark:border-slate-800 text-slate-400 hover:border-orange-300'
+                }`;
+                btn.innerHTML = done 
+                    ? `<i class="fas fa-fire text-white text-xs"></i>` 
+                    : `<span>${index + 1}</span>`;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('streak-counter-badge').textContent = `${completedCount}/30`;
+        }
+
+        function toggleStreak(idx) {
+            appState.streak[idx] = !appState.streak[idx];
+            renderStreakGrid();
+            if (appState.streak[idx]) showToast(`Session ${idx + 1} logged! Keep the streak alive!`);
+        }
+
+        function setRingProgress(ringId, percent) {
+            const circle = document.getElementById(ringId);
+            if (!circle) return;
+            const circumference = 201.06; // 2 * PI * 32
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function renderNextMilestone() {
+            const box = document.getElementById('next-milestone-box');
+            const nextTest = TEST_SCHEDULE.find(t => !(appState.testScores[t.id] && appState.testScores[t.id].completed)) || TEST_SCHEDULE[0];
+            
+            box.innerHTML = `
+                <h4 class="font-black text-lg text-slate-900 dark:text-white">${nextTest.title}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${nextTest.subtitle}</p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold">${nextTest.physics.length} Phy Topics</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 text-[10px] font-bold">${nextTest.chemistry.length} Chem Topics</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${nextTest.biology.length} Bio Topics</span>
+                </div>
+            `;
+        }
+
+        function renderScoreChart() {
+            const container = document.getElementById('score-chart-container');
+            const entries = TEST_SCHEDULE
+                .map(t => ({ id: t.id, score: parseFloat(appState.testScores[t.id]?.score) }))
+                .filter(item => !isNaN(item.score) && item.score > 0);
+
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center space-y-1.5 px-4">
+                        <div class="w-9 h-9 rounded-full bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto text-sm">
+                            <i class="fas fa-chart-area"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No Test Scores Logged Yet</p>
+                        <p class="text-[11px] text-slate-400">Record marks in the Test Roadmap to unlock your live score curve.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const width = 360;
+            const height = 140;
+            const padX = 24;
+            const padY = 20;
+            const usableW = width - padX * 2;
+            const usableH = height - padY * 2;
+
+            // 650 target line Y position
+            const y650 = padY + usableH - ((650 / 720) * usableH);
+
+            const points = entries.map((e, i) => {
+                const x = entries.length === 1 ? width / 2 : padX + (i / (entries.length - 1)) * usableW;
+                const y = padY + usableH - ((Math.min(720, Math.max(0, e.score)) / 720) * usableH);
+                return { x, y, score: e.score, id: e.id };
+            });
+
+            const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <!-- 650 Benchmark Line -->
+                    <line x1="${padX}" y1="${y650}" x2="${width - padX}" y2="${y650}" stroke="#10b981" stroke-width="1" stroke-dasharray="4 4" opacity="0.7" />
+                    <text x="${width - padX}" y="${y650 - 4}" text-anchor="end" fill="#10b981" font-size="9" font-weight="bold">650 Target</text>
+                    
+                    <!-- Score Line -->
+                    ${points.length > 1 ? `<polyline fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+                    
+                    <!-- Data Nodes -->
+                    ${points.map(p => `
+                        <g>
+                            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5" />
+                            <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="currentColor" font-size="9" font-weight="800">${p.score}</text>
+                            <text x="${p.x}" y="${height - 3}" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="600">${p.id}</text>
+                        </g>
+                    `).join('')}
+                </svg>
+            `;
+        }
+
+        function updateMetrics() {
+            const subjects = [
+                { key: 'biology', prefix: 'bio', totalSteps: 32 * 9 },
+                { key: 'chemistry', prefix: 'chem', totalSteps: 21 * 9 },
+                { key: 'physics', prefix: 'phy', totalSteps: 29 * 9 }
+            ];
+
+            let grandCompleted = 0;
+            let grandTotal = 0;
+            let masteredChaptersCount = 0;
+
+            subjects.forEach(s => {
+                let completed = 0;
+                SYLLABUS[s.key].forEach(ch => {
+                    const prog = appState.chapterProgress[ch.id];
+                    let chDone = 0;
+                    STEPS.forEach(st => {
+                        if (prog[st.key]) {
+                            completed++;
+                            chDone++;
+                        }
+                    });
+                    if (chDone === 9) masteredChaptersCount++;
+                });
+                grandCompleted += completed;
+                grandTotal += s.totalSteps;
+
+                const pct = Math.round((completed / s.totalSteps) * 100);
+                document.getElementById(`${s.prefix}-pct-badge`).textContent = `${pct}%`;
+                document.getElementById(`${s.prefix}-steps-count`).textContent = `${completed} / ${s.totalSteps} Steps`;
+                setRingProgress(`${s.prefix}-ring`, pct);
+            });
+
+            const globalPct = Math.round((grandCompleted / grandTotal) * 100);
+            document.getElementById('global-mastery-text').textContent = `${globalPct}% (${grandCompleted}/${grandTotal})`;
+            document.getElementById('global-mastery-bar').style.width = `${globalPct}%`;
+            document.getElementById('dashboard-mastered-chapters').innerHTML = `${masteredChaptersCount} <span class="text-xs font-normal text-indigo-200">/82</span>`;
+
+            // Calculate average mock test score if any logged
+            const loggedScores = Object.values(appState.testScores)
+                .map(t => parseFloat(t.score))
+                .filter(n => !isNaN(n) && n > 0);
+            
+            const avgEl = document.getElementById('dashboard-avg-score');
+            if (loggedScores.length > 0) {
+                const avg = Math.round(loggedScores.reduce((a, b) => a + b, 0) / loggedScores.length);
+                avgEl.innerHTML = `${avg} <span class="text-xs font-normal text-indigo-200">/720</span>`;
+            } else {
+                avgEl.innerHTML = `-- <span class="text-xs font-normal text-indigo-200">/720</span>`;
+            }
+
+            renderNextMilestone();
+            renderScoreChart();
+        }
+
+        // ==========================================
+        // 6. SUBJECT CHAPTER TRACKER LOGIC
+        // ==========================================
+        function setupSubjectHeader(subj) {
+            const config = {
+                biology: { title: 'Biology Mastery Tracker', color: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/25', icon: 'fa-dna', sub: '32 Chapters (19 Class 11 + 13 Class 12) • Target 350+/360' },
+                chemistry: { title: 'Chemistry Mastery Tracker', color: 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/25', icon: 'fa-flask', sub: '21 Chapters (9 Class 11 + 12 Class 12) • Target 165+/180' },
+                physics: { title: 'Physics Mastery Tracker', color: 'bg-gradient-to-br from-sky-500 to-blue-600 shadow-sky-500/25', icon: 'fa-atom', sub: '29 Chapters (14 Class 11 + 15 Class 12) • Target 165+/180' }
+            }[subj];
+
+            const badge = document.getElementById('subject-icon-badge');
+            badge.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg ${config.color}`;
+            badge.innerHTML = `<i class="fas ${config.icon}"></i>`;
+            document.getElementById('subject-title').textContent = config.title;
+            document.getElementById('subject-subtitle').textContent = config.sub;
+        }
+
+        function setClassFilter(cls) {
+            appState.classFilter = cls;
+            updateClassFilterButtons();
+            renderSubjectChapters();
+        }
+
+        function updateClassFilterButtons() {
+            ['ALL', '11', '12'].forEach(c => {
+                const btn = document.getElementById(`cls-btn-${c}`);
+                if (appState.classFilter === c) {
+                    btn.className = 'cls-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'cls-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+        }
+
+        function renderSubjectChapters() {
+            const container = document.getElementById('chapters-list-container');
+            const search = document.getElementById('chapter-search').value.toLowerCase();
+            const chapters = SYLLABUS[appState.activeSubject].filter(ch => {
+                const matchesClass = appState.classFilter === 'ALL' || ch.cls === appState.classFilter;
+                const matchesSearch = ch.name.toLowerCase().includes(search);
+                return matchesClass && matchesSearch;
+            });
+
+            container.innerHTML = '';
+
+            if (chapters.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">No chapters match your current filter.</div>`;
+                return;
+            }
+
+            chapters.forEach(ch => {
+                const prog = appState.chapterProgress[ch.id];
+                const doneCount = STEPS.filter(s => prog[s.key]).length;
+                const pct = Math.round((doneCount / 9) * 100);
+                const isMastered = doneCount === 9;
+
+                const card = document.createElement('div');
+                card.className = `rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-5 border transition-all relative overflow-hidden ${
+                    isMastered 
+                    ? 'border-emerald-400/80 dark:border-emerald-500/60 shadow-md shadow-emerald-500/5' 
+                    : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }`;
+
+                const stepsHtml = STEPS.map(step => {
+                    const checked = prog[step.key];
+                    return `
+                        <button onclick="toggleChapterStep('${ch.id}', '${step.key}')" title="${step.full}"
+                            class="step-checkbox flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[11px] font-bold ${
+                                checked
+                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm shadow-indigo-500/25'
+                                : 'bg-slate-50 dark:bg-slate-850 border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-indigo-400'
+                            }">
+                            <span>${step.label}</span>
+                            <i class="fas ${checked ? 'fa-check text-[9px]' : 'fa-circle text-[4px] opacity-30'} mt-1"></i>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <!-- Subtle bottom progress line -->
+                    <div class="absolute bottom-0 left-0 h-1 bg-slate-100 dark:bg-slate-850 w-full">
+                        <div class="h-full transition-all duration-300 ${isMastered ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width: ${pct}%"></div>
+                    </div>
+
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Chapter Title Info -->
+                        <div class="flex items-start sm:items-center gap-3.5 min-w-[240px] lg:max-w-xs">
+                            <span class="w-9 h-9 rounded-2xl font-mono font-bold text-xs flex items-center justify-center shrink-0 ${
+                                isMastered 
+                                ? 'bg-emerald-500 text-white shadow-sm' 
+                                : 'bg-slate-100 dark:bg-slate-850 text-slate-700 dark:text-slate-300'
+                            }">
+                                ${isMastered ? '<i class="fas fa-crown"></i>' : String(ch.num).padStart(2, '0')}
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                        ch.cls === '11' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                                    }">Class ${ch.cls}</span>
+                                    <span class="font-mono text-[11px] font-bold ${isMastered ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
+                                        ${doneCount}/9
+                                    </span>
+                                </div>
+                                <h4 class="font-bold text-sm sm:text-base mt-1 leading-snug">${ch.name}</h4>
+                            </div>
+                        </div>
+
+                        <!-- 9 Mastery Steps Grid -->
+                        <div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5 flex-1">
+                            ${stepsHtml}
+                        </div>
+
+                        <!-- Chapter Test Score Input -->
+                        <div class="flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                            <label class="text-[11px] font-semibold text-slate-400 lg:hidden">Chapter Test Score:</label>
+                            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-850 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                                <i class="fas fa-trophy text-amber-500 text-xs"></i>
+                                <input type="text" value="${prog.score}" onchange="updateChapterScore('${ch.id}', this.value)" placeholder="Score" class="w-14 bg-transparent font-mono text-xs font-bold text-center focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleChapterStep(chId, stepKey) {
+            appState.chapterProgress[chId][stepKey] = !appState.chapterProgress[chId][stepKey];
+            renderSubjectChapters();
+            updateMetrics();
+        }
+
+        function updateChapterScore(chId, val) {
+            appState.chapterProgress[chId].score = val;
+            showToast('Chapter test score saved!');
+        }
+
+        // ==========================================
+        // 7. TEST SERIES ROADMAP (DATELESS)
+        // ==========================================
+        function filterTests(type, btnEl) {
+            appState.testFilter = type;
+            document.querySelectorAll('.test-filter-btn').forEach(btn => {
+                btn.className = 'test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+            });
+            if (btnEl) {
+                btnEl.className = 'test-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm';
+            }
+            renderTestSeries();
+        }
+
+        function renderTestSeries() {
+            const container = document.getElementById('test-series-container');
+            container.innerHTML = '';
+
+            const filtered = TEST_SCHEDULE.filter(t => appState.testFilter === 'ALL' || t.type === appState.testFilter);
+
+            filtered.forEach(test => {
+                const record = appState.testScores[test.id] || { score: '', completed: false };
+                const badgeColors = {
+                    MINOR: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+                    SEMI: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+                    MAJOR: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                }[test.type];
+
+                const card = document.createElement('div');
+                card.className = `rounded-3xl bg-white dark:bg-slate-900 border transition-all overflow-hidden ${
+                    record.completed ? 'border-emerald-400/70 dark:border-emerald-600/60' : 'border-slate-200/80 dark:border-slate-800'
+                }`;
+
+                card.innerHTML = `
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-3.5">
+                            <button onclick="toggleTestComplete('${test.id}')" class="w-8 h-8 rounded-xl border-2 flex items-center justify-center transition-all shrink-0 mt-0.5 sm:mt-0 ${
+                                record.completed 
+                                ? 'bg-emerald-500 border-emerald-500 text-white' 
+                                : 'border-slate-300 dark:border-slate-700 text-transparent hover:border-indigo-500'
+                            }">
+                                <i class="fas fa-check text-xs"></i>
+                            </button>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${badgeColors}">${test.type}</span>
+                                    <h3 class="font-extrabold text-base sm:text-lg">${test.title}</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${test.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 self-end sm:self-center">
+                            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-850 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                                <span class="text-[11px] font-semibold text-slate-400">Score:</span>
+                                <input type="number" min="0" max="720" value="${record.score}" onchange="updateTestScore('${test.id}', this.value)" placeholder="---" class="w-12 bg-transparent text-xs font-extrabold text-center focus:outline-none text-indigo-600 dark:text-indigo-400">
+                                <span class="text-[11px] text-slate-400">/720</span>
+                            </div>
+                            <button onclick="toggleSyllabusDrawer('${test.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <span>Syllabus</span>
+                                <i id="icon-${test.id}" class="fas fa-chevron-down text-[10px] transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Syllabus Breakdown -->
+                    <div id="drawer-${test.id}" class="hidden border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Physics -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                    <i class="fas fa-atom"></i> Physics
+                                </div>
+                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                    ${test.physics.map(item => `<li class="flex items-start gap-2"><span class="text-sky-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                            <!-- Chemistry -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                    <i class="fas fa-flask"></i> Chemistry
+                                </div>
+                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                    ${test.chemistry.map(item => `<li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                            <!-- Biology -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                    <i class="fas fa-dna"></i> Biology
+                                </div>
+                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                    ${test.biology.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSyllabusDrawer(id) {
+            const drawer = document.getElementById(`drawer-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            drawer.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        function toggleTestComplete(id) {
+            if (!appState.testScores[id]) appState.testScores[id] = { score: '', completed: false };
+            appState.testScores[id].completed = !appState.testScores[id].completed;
+            renderTestSeries();
+            if (appState.testScores[id].completed) showToast(`${id} marked completed!`);
+        }
+
+        function updateTestScore(id, val) {
+            if (!appState.testScores[id]) appState.testScores[id] = { score: '', completed: true };
+            appState.testScores[id].score = val;
+            if (val) appState.testScores[id].completed = true;
+            updateMetrics();
+            renderTestSeries();
+            showToast(`${id} score logged: ${val}/720`);
+        }
+
+        // ==========================================
+        // 8. WEAK TOPICS & MISTAKE NOTEBOOK
+        // ==========================================
+        function renderLogs() {
+            const weakList = document.getElementById('weak-topics-list');
+            weakList.innerHTML = appState.weakTopics.length === 0 
+                ? `<p class="text-xs text-slate-400 text-center py-6">No weak chapters added yet.</p>`
+                : appState.weakTopics.map(item => `
+                    <div class="p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                        item.fixed ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 opacity-75' : 'bg-slate-50 dark:bg-slate-850 border-slate-200/70 dark:border-slate-800'
+                    }">
+                        <div class="flex items-start gap-3">
+                            <button onclick="toggleWeakFixed(${item.id})" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center text-[10px] ${
+                                item.fixed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'
+                            }"><i class="fas fa-check"></i></button>
+                            <div>
+                                <div class="text-xs font-extrabold ${item.fixed ? 'line-through text-slate-400' : ''}">${item.chapter} — <span class="text-rose-600 dark:text-rose-400">${item.topic}</span></div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Fix: ${item.plan}</div>
+                            </div>
+                        </div>
+                        <button onclick="deleteWeakTopic(${item.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1"><i class="fas fa-trash"></i></button>
+                    </div>
+                `).join('');
+
+            const mistakeList = document.getElementById('mistakes-list');
+            mistakeList.innerHTML = appState.mistakes.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6">No mistakes or formulas logged yet.</p>`
+                : appState.mistakes.map(m => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${m.chapter}</span>
+                            <div class="text-xs font-semibold text-rose-600 dark:text-rose-400"><i class="fas fa-times-circle mr-1"></i> ${m.wrong}</div>
+                            <div class="text-xs font-medium text-emerald-700 dark:text-emerald-400"><i class="fas fa-check-circle mr-1"></i> ${m.correct}</div>
+                        </div>
+                        <button onclick="deleteMistake(${m.id})" class="text-slate-400 hover:text-rose-500 text-xs p-1"><i class="fas fa-trash"></i></button>
+                    </div>
+                `).join('');
+        }
+
+        function addWeakTopic(e) {
+            e.preventDefault();
+            const ch = document.getElementById('weak-chapter-input');
+            const top = document.getElementById('weak-topic-input');
+            const pl = document.getElementById('weak-plan-input');
+            appState.weakTopics.unshift({ id: Date.now(), chapter: ch.value, topic: top.value, plan: pl.value, fixed: false });
+            ch.value = ''; top.value = ''; pl.value = '';
+            renderLogs();
+            showToast('Weak topic added to fix list!');
+        }
+
+        function toggleWeakFixed(id) {
+            const item = appState.weakTopics.find(x => x.id === id);
+            if (item) item.fixed = !item.fixed;
+            renderLogs();
+        }
+
+        function deleteWeakTopic(id) {
+            appState.weakTopics = appState.weakTopics.filter(x => x.id !== id);
+            renderLogs();
+        }
+
+        function addMistakeEntry(e) {
+            e.preventDefault();
+            const ch = document.getElementById('mistake-chapter-input');
+            const wr = document.getElementById('mistake-wrong-input');
+            const co = document.getElementById('mistake-correct-input');
+            appState.mistakes.unshift({ id: Date.now(), chapter: ch.value, wrong: wr.value, correct: co.value });
+            ch.value = ''; wr.value = ''; co.value = '';
+            renderLogs();
+            showToast('Saved to Mistake & Facts Vault!');
+        }
+
+        function deleteMistake(id) {
+            appState.mistakes = appState.mistakes.filter(x => x.id !== id);
+            renderLogs();
+        }
+
+        // ==========================================
+        // 9. INITIALIZATION
+        // ==========================================
+        window.onload = () => {
+            updatePomoDisplay();
+            renderStreakGrid();
+            updateMetrics();
+            renderLogs();
+        };
+    </script>
+</body>
+</html>
