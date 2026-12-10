@@ -138,7 +138,7 @@
                 <div class="hidden md:flex items-center gap-3 bg-white dark:bg-slate-900 px-4 py-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                     <div class="text-right">
                         <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 leading-none">Syllabus Mastery</div>
-                        <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5" id="global-mastery-text">0% (0/738)</div>
+                        <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5" id="global-mastery-text">0% (0/1034)</div>
                     </div>
                     <div class="w-20 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div id="global-mastery-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -257,7 +257,7 @@
                             <h3 class="font-black text-xl tracking-tight">32 Chapters</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">350+ / 360</span></p>
                             <div class="pt-2">
-                                <span id="bio-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">0 / 288 Steps</span>
+                                <span id="bio-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">0 / 384 Steps</span>
                             </div>
                         </div>
                         <!-- Radial Ring -->
@@ -281,7 +281,7 @@
                             <h3 class="font-black text-xl tracking-tight">21 Chapters</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">165+ / 180</span></p>
                             <div class="pt-2">
-                                <span id="chem-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">0 / 189 Steps</span>
+                                <span id="chem-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">0 / 273 Steps</span>
                             </div>
                         </div>
                         <!-- Radial Ring -->
@@ -305,7 +305,7 @@
                             <h3 class="font-black text-xl tracking-tight">29 Chapters</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Target: <span class="font-bold text-slate-700 dark:text-slate-200">165+ / 180</span></p>
                             <div class="pt-2">
-                                <span id="phy-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono text-xs font-bold">0 / 261 Steps</span>
+                                <span id="phy-steps-count" class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono text-xs font-bold">0 / 377 Steps</span>
                             </div>
                         </div>
                         <!-- Radial Ring -->
@@ -400,6 +400,27 @@
             <div id="test-series-container" class="space-y-4">
                 <!-- Populated dynamically via JS -->
             </div>
+
+            <!-- Roadmap Summary Footer Bar -->
+            <div id="roadmap-summary-bar" class="rounded-3xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center text-sm font-bold">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Roadmap Syllabus Progress</div>
+                        <div id="roadmap-topics-summary" class="text-sm font-black text-slate-800 dark:text-white mt-0.5">0 / 0 Topics Checked</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="setAllDrawers(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+                        <i class="fas fa-chevrons-down mr-1.5 text-indigo-500"></i>Expand Visible
+                    </button>
+                    <button type="button" onclick="setAllDrawers(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+                        <i class="fas fa-chevrons-up mr-1.5 text-slate-500"></i>Collapse All
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- VIEW 3, 4, 5: SUBJECT CHAPTER TRACKERS -->
@@ -435,6 +456,10 @@
                         <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">DPP</b> Module</span>
                         <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Tst</b> Ch. Test</span>
                         <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">R1–R3</b> Revisions</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Rec MCQ</b> Recommended MCQs</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">Rec PYQ</b> Recommended PYQs</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">NEET PYQ</b> NEET Past Papers</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850"><b class="text-slate-700 dark:text-slate-200">JEE PYQ</b> JEE Main PYQs (Phy/Chem)</span>
                     </div>
                 </div>
             </div>
@@ -635,8 +660,24 @@
             { key: 'tst', label: 'Tst', full: 'Chapter Test Attempted' },
             { key: 'r1', label: 'R1', full: 'Revision 1 (Within 7 Days)' },
             { key: 'r2', label: 'R2', full: 'Revision 2 (Around 30 Days)' },
-            { key: 'r3', label: 'R3', full: 'Revision 3 (Pre-Full Mocks)' }
+            { key: 'r3', label: 'R3', full: 'Revision 3 (Pre-Full Mocks)' },
+            { key: 'recMcq', label: 'Rec MCQ', full: 'Recommended MCQ Practice Completed' },
+            { key: 'recPyq', label: 'Rec PYQ', full: 'Recommended PYQ Set Completed' },
+            { key: 'neetPyq', label: 'NEET PYQ', full: 'NEET Previous Year Questions Done' },
+            { key: 'jeePyq', label: 'JEE PYQ', full: 'JEE Main PYQs Solved (Physics & Chemistry)', subjects: ['physics', 'chemistry'] }
         ];
+
+        function getStepsForSubject(subj) {
+            return STEPS.filter(st => !st.subjects || st.subjects.includes(subj));
+        }
+
+        function createEmptyChapterProgress() {
+            const base = { score: '' };
+            STEPS.forEach(st => {
+                base[st.key] = false;
+            });
+            return base;
+        }
 
         // ==========================================
         // 2. DATELESS TEST SERIES ROADMAP (25 TESTS)
@@ -759,10 +800,7 @@
 
         // Initialize empty progress for all 82 chapters
         Object.values(SYLLABUS).flat().forEach(ch => {
-            appState.chapterProgress[ch.id] = {
-                lec: false, not: false, nc: false, pyq: false, dpp: false,
-                tst: false, r1: false, r2: false, r3: false, score: ''
-            };
+            appState.chapterProgress[ch.id] = createEmptyChapterProgress();
         });
 
         // Initialize empty records for all 25 tests
@@ -865,10 +903,7 @@
         function executeResetProgress() {
             localStorage.removeItem(STORAGE_KEY);
             Object.values(SYLLABUS).flat().forEach(ch => {
-                appState.chapterProgress[ch.id] = {
-                    lec: false, not: false, nc: false, pyq: false, dpp: false,
-                    tst: false, r1: false, r2: false, r3: false, score: ''
-                };
+                appState.chapterProgress[ch.id] = createEmptyChapterProgress();
             });
             TEST_SCHEDULE.forEach(t => {
                 appState.testScores[t.id] = { score: '', completed: false };
@@ -1122,9 +1157,9 @@
 
         function updateMetrics() {
             const subjects = [
-                { key: 'biology', prefix: 'bio', totalSteps: 32 * 9 },
-                { key: 'chemistry', prefix: 'chem', totalSteps: 21 * 9 },
-                { key: 'physics', prefix: 'phy', totalSteps: 29 * 9 }
+                { key: 'biology', prefix: 'bio', totalChapters: 32, stepsPerChapter: getStepsForSubject('biology').length },
+                { key: 'chemistry', prefix: 'chem', totalChapters: 21, stepsPerChapter: getStepsForSubject('chemistry').length },
+                { key: 'physics', prefix: 'phy', totalChapters: 29, stepsPerChapter: getStepsForSubject('physics').length }
             ];
 
             let grandCompleted = 0;
@@ -1132,24 +1167,26 @@
             let masteredChaptersCount = 0;
 
             subjects.forEach(s => {
+                const subjSteps = getStepsForSubject(s.key);
+                const totalSteps = s.totalChapters * s.stepsPerChapter;
                 let completed = 0;
                 SYLLABUS[s.key].forEach(ch => {
                     const prog = appState.chapterProgress[ch.id];
                     let chDone = 0;
-                    STEPS.forEach(st => {
+                    subjSteps.forEach(st => {
                         if (prog[st.key]) {
                             completed++;
                             chDone++;
                         }
                     });
-                    if (chDone === 9) masteredChaptersCount++;
+                    if (chDone === subjSteps.length) masteredChaptersCount++;
                 });
                 grandCompleted += completed;
-                grandTotal += s.totalSteps;
+                grandTotal += totalSteps;
 
-                const pct = Math.round((completed / s.totalSteps) * 100);
+                const pct = Math.round((completed / totalSteps) * 100);
                 document.getElementById(`${s.prefix}-pct-badge`).textContent = `${pct}%`;
-                document.getElementById(`${s.prefix}-steps-count`).textContent = `${completed} / ${s.totalSteps} Steps`;
+                document.getElementById(`${s.prefix}-steps-count`).textContent = `${completed} / ${totalSteps} Steps`;
                 setRingProgress(`${s.prefix}-ring`, pct);
             });
 
@@ -1220,16 +1257,14 @@
 
             container.innerHTML = '';
 
-            if (chapters.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">No chapters match your current filter.</div>`;
-                return;
-            }
+            const subjSteps = getStepsForSubject(appState.activeSubject);
+            const totalSubjSteps = subjSteps.length;
 
             chapters.forEach(ch => {
                 const prog = appState.chapterProgress[ch.id];
-                const doneCount = STEPS.filter(s => prog[s.key]).length;
-                const pct = Math.round((doneCount / 9) * 100);
-                const isMastered = doneCount === 9;
+                const doneCount = subjSteps.filter(s => prog[s.key]).length;
+                const pct = Math.round((doneCount / totalSubjSteps) * 100);
+                const isMastered = doneCount === totalSubjSteps;
 
                 const card = document.createElement('div');
                 card.className = `rounded-3xl bg-white dark:bg-slate-900 p-4 sm:p-5 border transition-all relative overflow-hidden ${
@@ -1238,16 +1273,19 @@
                     : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`;
 
-                const stepsHtml = STEPS.map(step => {
+                const stepsHtml = subjSteps.map(step => {
                     const checked = prog[step.key];
+                    const isJee = step.key === 'jeePyq';
                     return `
                         <button onclick="toggleChapterStep('${ch.id}', '${step.key}')" title="${step.full}"
-                            class="step-checkbox flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[11px] font-bold ${
+                            class="step-checkbox flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-bold leading-tight ${
                                 checked
                                 ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm shadow-indigo-500/25'
-                                : 'bg-slate-50 dark:bg-slate-850 border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-indigo-400'
+                                : isJee
+                                    ? 'bg-violet-50/70 dark:bg-violet-950/30 border-violet-200/80 dark:border-violet-800/70 text-violet-700 dark:text-violet-300 hover:border-violet-400'
+                                    : 'bg-slate-50 dark:bg-slate-850 border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-indigo-400'
                             }">
-                            <span>${step.label}</span>
+                            <span class="truncate max-w-full">${step.label}</span>
                             <i class="fas ${checked ? 'fa-check text-[9px]' : 'fa-circle text-[4px] opacity-30'} mt-1"></i>
                         </button>
                     `;
@@ -1275,21 +1313,21 @@
                                         ch.cls === '11' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
                                     }">Class ${ch.cls}</span>
                                     <span class="font-mono text-[11px] font-bold ${isMastered ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
-                                        ${doneCount}/9
+                                        ${doneCount}/${totalSubjSteps}
                                     </span>
                                 </div>
                                 <h4 class="font-bold text-sm sm:text-base mt-1 leading-snug">${ch.name}</h4>
                             </div>
                         </div>
 
-                        <!-- 9 Mastery Steps Grid -->
-                        <div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5 flex-1">
+                        <!-- Mastery Steps Grid -->
+                        <div class="grid grid-cols-4 sm:grid-cols-6 xl:grid-cols-13 gap-1.5 flex-1">
                             ${stepsHtml}
                         </div>
 
                         <!-- Chapter Test Score Input -->
                         <div class="flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
-                            <button type="button" onclick="toggleAllChapterSteps('${ch.id}')" title="${isMastered ? 'Clear all steps' : 'Mark all 9 steps complete'}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
+                            <button type="button" onclick="toggleAllChapterSteps('${ch.id}')" title="${isMastered ? 'Clear all steps' : `Mark all ${totalSubjSteps} steps complete`}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
                                 isMastered
                                 ? 'bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300'
                                 : 'bg-slate-100 hover:bg-indigo-100 dark:bg-slate-850 dark:hover:bg-indigo-950/60 text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400'
@@ -1310,14 +1348,15 @@
 
         function toggleAllChapterSteps(chId) {
             const prog = appState.chapterProgress[chId];
-            const allDone = STEPS.every(s => prog[s.key]);
-            STEPS.forEach(s => {
+            const subjSteps = getStepsForSubject(appState.activeSubject);
+            const allDone = subjSteps.every(s => prog[s.key]);
+            subjSteps.forEach(s => {
                 prog[s.key] = !allDone;
             });
             renderSubjectChapters();
             updateMetrics();
             saveState();
-            showToast(allDone ? 'Chapter steps cleared' : 'All 9 chapter steps completed!');
+            showToast(allDone ? 'Chapter steps cleared' : `All ${subjSteps.length} chapter steps completed!`);
         }
 
         function toggleChapterStep(chId, stepKey) {
@@ -1468,6 +1507,9 @@
         // ==========================================
         // 7. TEST SERIES ROADMAP (DATELESS)
         // ==========================================
+        const expandedDrawers = new Set();
+        const drawerSubjectFilter = {};
+
         function filterTests(type, btnEl) {
             appState.testFilter = type;
             document.querySelectorAll('.test-filter-btn').forEach(btn => {
@@ -1479,48 +1521,206 @@
             renderTestSeries();
         }
 
+        function setDrawerSubjectFilter(testId, subj, e) {
+            if (e) e.stopPropagation();
+            drawerSubjectFilter[testId] = subj;
+            expandedDrawers.add(testId);
+            renderTestSeries();
+        }
+
+        function setAllDrawers(open) {
+            if (!open) {
+                expandedDrawers.clear();
+            } else {
+                TEST_SCHEDULE.forEach(t => expandedDrawers.add(t.id));
+            }
+            renderTestSeries();
+        }
+
+        function toggleAllTestTopics(testId) {
+            const test = TEST_SCHEDULE.find(t => t.id === testId);
+            if (!test) return;
+
+            const allKeys = [];
+            const addSubjectKeys = (subj, count) => {
+                const includeJee = subj === 'physics' || subj === 'chemistry';
+                for (let idx = 0; idx < count; idx++) {
+                    ['nc', 'pyq', 'rev', 'recMcq', 'recPyq', 'neetPyq'].forEach(st => allKeys.push(`${subj}-${idx}-${st}`));
+                    if (includeJee) {
+                        allKeys.push(`${subj}-${idx}-jeePyq`);
+                    }
+                }
+            };
+            addSubjectKeys('physics', test.physics.length);
+            addSubjectKeys('chemistry', test.chemistry.length);
+            addSubjectKeys('biology', test.biology.length);
+
+            if (!appState.testTopicChecks[testId]) {
+                appState.testTopicChecks[testId] = {};
+            }
+
+            const allChecked = allKeys.every(k => !!appState.testTopicChecks[testId][k]);
+            allKeys.forEach(k => {
+                appState.testTopicChecks[testId][k] = !allChecked;
+            });
+
+            expandedDrawers.add(testId);
+            saveState();
+            renderTestSeries();
+            showToast(allChecked ? `Cleared all readiness boxes in ${test.title}` : `Marked all readiness stages complete in ${test.title}!`);
+        }
+
+        function getRoadmapStagesForSubject(subj) {
+            const base = [
+                { key: 'nc', label: 'NC', title: 'NCERT Read & Highlighted' },
+                { key: 'pyq', label: 'PYQ', title: 'PYQs & Practice Solved' },
+                { key: 'rev', label: 'REV', title: 'Revised for Test' },
+                { key: 'recMcq', label: 'Rec MCQ', title: 'Recommended MCQ Practice Completed' },
+                { key: 'recPyq', label: 'Rec PYQ', title: 'Recommended PYQ Set Completed' },
+                { key: 'neetPyq', label: 'NEET PYQ', title: 'NEET Previous Year Questions Done' }
+            ];
+            if (subj === 'physics' || subj === 'chemistry') {
+                base.push({ key: 'jeePyq', label: 'JEE PYQ', title: 'JEE Main PYQs Solved' });
+            }
+            return base;
+        }
+
+        function getTestTopicCompletion(test) {
+            const checkedMap = appState.testTopicChecks[test.id] || {};
+            let totalUnits = 0;
+            let doneUnits = 0;
+
+            const countSubj = (subj, len) => {
+                const stages = getRoadmapStagesForSubject(subj);
+                totalUnits += len * stages.length;
+                for (let i = 0; i < len; i++) {
+                    stages.forEach(st => {
+                        if (checkedMap[`${subj}-${i}-${st.key}`]) doneUnits++;
+                    });
+                }
+            };
+
+            countSubj('physics', test.physics.length);
+            countSubj('chemistry', test.chemistry.length);
+            countSubj('biology', test.biology.length);
+
+            return { doneUnits, totalUnits };
+        }
+
+        function updateRoadmapSummary() {
+            const summaryEl = document.getElementById('roadmap-topics-summary');
+            if (!summaryEl) return;
+
+            let total = 0;
+            let checked = 0;
+            let completedTests = 0;
+
+            TEST_SCHEDULE.forEach(t => {
+                if (appState.testScores[t.id]?.completed) completedTests++;
+                const { doneUnits, totalUnits } = getTestTopicCompletion(t);
+                total += totalUnits;
+                checked += doneUnits;
+            });
+
+            const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+            summaryEl.textContent = `${checked} / ${total} Readiness Checks Done (${pct}%) • ${completedTests}/${TEST_SCHEDULE.length} Tests Completed`;
+        }
+
         function renderTestSeries() {
             const container = document.getElementById('test-series-container');
             container.innerHTML = '';
 
-            const filtered = TEST_SCHEDULE.filter(t => appState.testFilter === 'ALL' || t.type === appState.testFilter);
+            const query = (document.getElementById('test-search')?.value || '').trim().toLowerCase();
+
+            const filtered = TEST_SCHEDULE.filter(t => {
+                const matchesType = appState.testFilter === 'ALL' || t.type === appState.testFilter;
+                if (!matchesType) return false;
+                if (!query) return true;
+                const haystack = [
+                    t.title,
+                    t.subtitle,
+                    ...t.physics,
+                    ...t.chemistry,
+                    ...t.biology
+                ].join(' ').toLowerCase();
+                return haystack.includes(query);
+            });
+
+            updateRoadmapSummary();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="rounded-3xl bg-white dark:bg-slate-900 p-10 text-center border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-400">No test milestones match your search or filter.</div>`;
+                return;
+            }
 
             filtered.forEach(test => {
                 const record = appState.testScores[test.id] || { score: '', completed: false };
                 const checkedMap = appState.testTopicChecks[test.id] || {};
-                const totalTopics = test.physics.length + test.chemistry.length + test.biology.length;
-                const doneTopics = Object.values(checkedMap).filter(Boolean).length;
+                const { doneUnits: doneTopics, totalUnits: totalTopics } = getTestTopicCompletion(test);
+                const topicPct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
+                const isExpanded = expandedDrawers.has(test.id);
+                const activeSubjFilter = drawerSubjectFilter[test.id] || 'ALL';
 
                 const badgeColors = {
-                    MINOR: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
-                    SEMI: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-                    MAJOR: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                    MINOR: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/20',
+                    SEMI: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/20',
+                    MAJOR: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 ring-1 ring-purple-500/20'
                 }[test.type];
 
-                const renderTopicList = (subjectKey, topics, accentColor) => topics.map((item, idx) => {
-                    const topicKey = `${subjectKey}-${idx}`;
-                    const isChecked = !!checkedMap[topicKey];
-                    return `
-                        <button type="button" onclick="toggleTestTopic('${test.id}', '${subjectKey}', ${idx})"
-                            class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl transition-all border ${
-                                isChecked
-                                ? 'bg-slate-50 dark:bg-slate-800/80 border-emerald-300/70 dark:border-emerald-700/60 text-slate-400 dark:text-slate-500 line-through'
-                                : 'bg-slate-50/70 dark:bg-slate-850/70 border-transparent hover:border-slate-200 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200'
+                const renderTopicList = (subjectKey, topics, accentColor) => {
+                    const topicStages = getRoadmapStagesForSubject(subjectKey);
+                    return topics.map((item, idx) => {
+                        const topicStagesDone = topicStages.filter(st => !!checkedMap[`${subjectKey}-${idx}-${st.key}`]).length;
+                        const isFullyReady = topicStagesDone === topicStages.length;
+
+                        const stageButtonsHtml = topicStages.map(st => {
+                            const key = `${subjectKey}-${idx}-${st.key}`;
+                            const active = !!checkedMap[key];
+                            const isJee = st.key === 'jeePyq';
+                            return `
+                                <button type="button" onclick="toggleTestTopic('${test.id}', '${subjectKey}', ${idx}, '${st.key}')" title="${st.title}"
+                                    class="px-2 py-1 rounded-lg border font-mono text-[10px] font-extrabold tracking-tight transition-all flex items-center gap-1 ${
+                                        active
+                                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                        : isJee
+                                            ? 'bg-violet-50/80 dark:bg-violet-950/35 border-violet-200/80 dark:border-violet-800/70 text-violet-700 dark:text-violet-300 hover:border-violet-400'
+                                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'
+                                    }">
+                                    <i class="fas ${active ? 'fa-check text-[8px]' : 'fa-square text-[7px] opacity-40'}"></i>
+                                    <span>${st.label}</span>
+                                </button>
+                            `;
+                        }).join('');
+
+                        return `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-2xl transition-all border ${
+                                isFullyReady
+                                ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-800/50'
+                                : 'bg-slate-50/80 dark:bg-slate-850/75 border-slate-200/50 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
                             }">
-                            <span class="mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center text-[9px] shrink-0 transition-colors ${
-                                isChecked
-                                ? 'bg-emerald-500 border-emerald-500 text-white'
-                                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-transparent'
-                            }">
-                                <i class="fas fa-check"></i>
-                            </span>
-                            <span class="text-xs leading-snug ${!isChecked ? `<span class="${accentColor} font-bold mr-1">•</span>` : ''}">${item}</span>
-                        </button>
-                    `;
-                }).join('');
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <span class="mt-1 w-2 h-2 rounded-full shrink-0 ${isFullyReady ? 'bg-emerald-500' : accentColor}"></span>
+                                    <span class="text-xs sm:text-[13px] font-semibold leading-snug tracking-tight ${
+                                        isFullyReady
+                                        ? 'text-emerald-800 dark:text-emerald-300'
+                                        : 'text-slate-800 dark:text-slate-100'
+                                    }">${item}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1 shrink-0 self-end sm:self-center">
+                                    ${stageButtonsHtml}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                };
+
+                const showPhy = activeSubjFilter === 'ALL' || activeSubjFilter === 'PHY';
+                const showChem = activeSubjFilter === 'ALL' || activeSubjFilter === 'CHEM';
+                const showBio = activeSubjFilter === 'ALL' || activeSubjFilter === 'BIO';
+                const gridColsClass = activeSubjFilter === 'ALL' ? 'grid-cols-1 xl:grid-cols-3' : 'grid-cols-1';
 
                 const card = document.createElement('div');
-                card.className = `rounded-3xl bg-white dark:bg-slate-900 border transition-all overflow-hidden ${
+                card.className = `rounded-3xl bg-white dark:bg-slate-900 border transition-all overflow-hidden relative ${
                     record.completed ? 'border-emerald-400/70 dark:border-emerald-600/60' : 'border-slate-200/80 dark:border-slate-800'
                 }`;
 
@@ -1537,10 +1737,10 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${badgeColors}">${test.type}</span>
-                                    <h3 class="font-extrabold text-base sm:text-lg">${test.title}</h3>
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">${doneTopics}/${totalTopics} Topics</span>
+                                    <h3 class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">${test.title}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-indigo-500/10 font-mono text-[10px] font-bold text-indigo-700 dark:text-indigo-300">${doneTopics}/${totalTopics} Checks (${topicPct}%)</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${test.subtitle}</p>
+                                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 tracking-wide">${test.subtitle}</p>
                             </div>
                         </div>
 
@@ -1552,71 +1752,97 @@
                             </div>
                             <button onclick="toggleSyllabusDrawer('${test.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
                                 <span>Syllabus</span>
-                                <i id="icon-${test.id}" class="fas fa-chevron-down text-[10px] transition-transform"></i>
+                                <i id="icon-${test.id}" class="fas fa-chevron-down text-[10px] transition-transform ${isExpanded ? 'rotate-180' : ''}"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- Collapsible Syllabus Breakdown -->
-                    <div id="drawer-${test.id}" class="hidden border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 p-5">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <!-- Physics -->
-                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                                    <i class="fas fa-atom"></i> Physics
-                                </div>
-                                <div class="space-y-1.5">
-                                    ${renderTopicList('physics', test.physics, 'text-sky-500')}
-                                </div>
+                    <div id="drawer-${test.id}" class="${isExpanded ? '' : 'hidden'} border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="setDrawerSubjectFilter('${test.id}', 'ALL', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${activeSubjFilter === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-800'}">All Subjects</button>
+                                <button type="button" onclick="setDrawerSubjectFilter('${test.id}', 'PHY', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${activeSubjFilter === 'PHY' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 border border-slate-200/70 dark:border-slate-800'}">Physics (${test.physics.length})</button>
+                                <button type="button" onclick="setDrawerSubjectFilter('${test.id}', 'CHEM', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${activeSubjFilter === 'CHEM' ? 'bg-amber-600 text-white' : 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 border border-slate-200/70 dark:border-slate-800'}">Chemistry (${test.chemistry.length})</button>
+                                <button type="button" onclick="setDrawerSubjectFilter('${test.id}', 'BIO', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${activeSubjFilter === 'BIO' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border border-slate-200/70 dark:border-slate-800'}">Biology (${test.biology.length})</button>
                             </div>
-                            <!-- Chemistry -->
-                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                                    <i class="fas fa-flask"></i> Chemistry
-                                </div>
-                                <div class="space-y-1.5">
-                                    ${renderTopicList('chemistry', test.chemistry, 'text-amber-500')}
-                                </div>
-                            </div>
-                            <!-- Biology -->
-                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                                    <i class="fas fa-dna"></i> Biology
-                                </div>
-                                <div class="space-y-1.5">
-                                    ${renderTopicList('biology', test.biology, 'text-emerald-500')}
-                                </div>
+                            <div class="flex items-center gap-2">
+                                <span class="hidden sm:inline text-[11px] font-medium text-slate-400">Stages: <b class="text-slate-600 dark:text-slate-300">NC</b> • <b class="text-slate-600 dark:text-slate-300">PYQ</b> • <b class="text-slate-600 dark:text-slate-300">REV</b> • <b class="text-slate-600 dark:text-slate-300">Rec MCQ</b> • <b class="text-slate-600 dark:text-slate-300">Rec PYQ</b> • <b class="text-slate-600 dark:text-slate-300">NEET PYQ</b> • <b class="text-violet-600 dark:text-violet-400">JEE PYQ</b> (Phy/Chem)</span>
+                                <button type="button" onclick="toggleAllTestTopics('${test.id}')" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 border border-slate-200/80 dark:border-slate-800 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 transition-colors">
+                                    <i class="fas fa-check-double mr-1"></i>${doneTopics === totalTopics && totalTopics > 0 ? 'Uncheck All' : 'Check All Stages'}
+                                </button>
                             </div>
                         </div>
+
+                        <div class="grid ${gridColsClass} gap-4">
+                            ${showPhy ? `
+                            <!-- Physics -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-black text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                                    <span><i class="fas fa-atom mr-1.5"></i> Physics</span>
+                                    <span class="font-mono text-[10px] opacity-75">${test.physics.length} Ch</span>
+                                </div>
+                                <div class="space-y-2">
+                                    ${renderTopicList('physics', test.physics, 'bg-sky-500')}
+                                </div>
+                            </div>` : ''}
+                            ${showChem ? `
+                            <!-- Chemistry -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                                    <span><i class="fas fa-flask mr-1.5"></i> Chemistry</span>
+                                    <span class="font-mono text-[10px] opacity-75">${test.chemistry.length} Ch</span>
+                                </div>
+                                <div class="space-y-2">
+                                    ${renderTopicList('chemistry', test.chemistry, 'bg-amber-500')}
+                                </div>
+                            </div>` : ''}
+                            ${showBio ? `
+                            <!-- Biology -->
+                            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+                                <div class="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                                    <span><i class="fas fa-dna mr-1.5"></i> Biology</span>
+                                    <span class="font-mono text-[10px] opacity-75">${test.biology.length} Ch</span>
+                                </div>
+                                <div class="space-y-2">
+                                    ${renderTopicList('biology', test.biology, 'bg-emerald-500')}
+                                </div>
+                            </div>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="h-1 bg-slate-100 dark:bg-slate-850 w-full">
+                        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${topicPct}%"></div>
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function toggleTestTopic(testId, subjectKey, idx) {
+        function toggleTestTopic(testId, subjectKey, idx, stageKey = 'nc') {
             if (!appState.testTopicChecks[testId]) {
                 appState.testTopicChecks[testId] = {};
             }
-            const topicKey = `${subjectKey}-${idx}`;
+            const topicKey = `${subjectKey}-${idx}-${stageKey}`;
             const nextVal = !appState.testTopicChecks[testId][topicKey];
             appState.testTopicChecks[testId][topicKey] = nextVal;
+            expandedDrawers.add(testId);
             saveState();
-
-            const isOpen = !document.getElementById(`drawer-${testId}`)?.classList.contains('hidden');
             renderTestSeries();
-            if (isOpen) {
-                document.getElementById(`drawer-${testId}`)?.classList.remove('hidden');
-                document.getElementById(`icon-${testId}`)?.classList.add('rotate-180');
-            }
-            if (nextVal) showToast('Topic checked off!');
+            if (nextVal) showToast(`${stageKey.toUpperCase()} checked off!`);
         }
 
         function toggleSyllabusDrawer(id) {
             const drawer = document.getElementById(`drawer-${id}`);
             const icon = document.getElementById(`icon-${id}`);
+            if (!drawer || !icon) return;
             drawer.classList.toggle('hidden');
             icon.classList.toggle('rotate-180');
+            if (drawer.classList.contains('hidden')) {
+                expandedDrawers.delete(id);
+            } else {
+                expandedDrawers.add(id);
+            }
         }
 
         function toggleTestComplete(id) {
