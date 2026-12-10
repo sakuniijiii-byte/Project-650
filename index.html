@@ -150,6 +150,14 @@
                     <i class="fas fa-moon dark:hidden"></i>
                     <i class="fas fa-sun hidden dark:inline text-amber-400"></i>
                 </button>
+
+                <!-- Backup / Reset Data Button -->
+                <button onclick="exportProgress()" class="hidden sm:flex w-10 h-10 rounded-2xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition-all shadow-sm items-center justify-center" title="Export Progress Backup (JSON)">
+                    <i class="fas fa-download text-xs"></i>
+                </button>
+                <button onclick="confirmResetProgress()" class="hidden sm:flex w-10 h-10 rounded-2xl bg-white hover:bg-rose-50 dark:bg-slate-900 dark:hover:bg-rose-950/50 border border-slate-200/80 dark:border-slate-800 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-all shadow-sm items-center justify-center" title="Reset All Progress">
+                    <i class="fas fa-trash-can text-xs"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -222,17 +230,17 @@
 
                 <!-- Next Up Test Milestone Card (4 cols) -->
                 <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 text-[10px] font-extrabold uppercase tracking-wider">Up Next Milestone</span>
-                            <button onclick="switchTab('schedule')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Full Roadmap →</button>
-                        </div>
-                        <div id="next-milestone-box" class="mt-4">
-                            <!-- Populated dynamically via JS -->
-                        </div>
+                <!-- Mini Focus Pomodoro Pill -->
+                <div class="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <button onclick="togglePomodoro()" id="pomo-btn" class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition-colors flex items-center justify-center text-xs" title="Start/Pause Study Sprint">
+                        <i class="fas fa-play" id="pomo-icon"></i>
+                    </button>
+                    <div class="text-left pr-1 cursor-pointer" onclick="switchPomoMode()" title="Click to toggle 50m Focus / 10m Break">
+                        <div id="pomo-mode-label" class="text-[9px] font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 leading-none">Focus 50m</div>
+                        <div id="pomo-display" class="font-mono text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">50:00</div>
                     </div>
-                    <button onclick="switchTab('schedule')" class="mt-5 w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-indigo-600 dark:bg-slate-800 dark:hover:bg-indigo-600 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm">
-                        <i class="fas fa-clipboard-check"></i> Inspect Syllabus & Log Score
+                    <button onclick="resetPomodoro()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[11px] px-1" title="Reset Timer">
+                        <i class="fas fa-rotate-right"></i>
                     </button>
                 </div>
             </div>
@@ -358,7 +366,7 @@
                         <textarea id="motivation-note" rows="4" placeholder="Write your personal commitment or note to your future self..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
                     </div>
                     <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <span>Consistency beats intensity</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-cloud-check text-emerald-500"></i> Auto-saved locally</span>
                         <i class="fas fa-sparkles text-amber-400"></i>
                     </div>
                 </div>
@@ -375,11 +383,17 @@
                     <h2 class="text-xl sm:text-2xl font-black tracking-tight">Leader Test Series Roadmap</h2>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">25 structured tests without calendar dates. Expand any milestone to inspect subject topics & record marks.</p>
                 </div>
-                <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-2xl">
-                    <button onclick="filterTests('ALL', this)" class="test-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">All (25)</button>
-                    <button onclick="filterTests('MINOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Minor (12)</button>
-                    <button onclick="filterTests('SEMI', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Semi-Major (2)</button>
-                    <button onclick="filterTests('MAJOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Full Major (11)</button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="test-search" oninput="renderTestSeries()" placeholder="Search test or chapter..." class="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-2xl">
+                        <button onclick="filterTests('ALL', this)" class="test-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">All (25)</button>
+                        <button onclick="filterTests('MINOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Minor (12)</button>
+                        <button onclick="filterTests('SEMI', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Semi-Major (2)</button>
+                        <button onclick="filterTests('MAJOR', this)" class="test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Full Major (11)</button>
+                    </div>
                 </div>
             </div>
 
@@ -497,6 +511,23 @@
         <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 border border-white/10">
             <i class="fas fa-check-circle text-emerald-400 dark:text-emerald-600 text-sm"></i>
             <span id="toast-msg">Progress updated!</span>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No native confirm) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-view">
+            <div class="w-11 h-11 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="font-black text-lg">Reset All Progress?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">This will clear all checked syllabus steps, test scores, topic checkboxes, streak blocks, and vault logs. Export a backup first if you want to keep a copy.</p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors">Cancel</button>
+                <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shadow-sm">Reset Everything</button>
+            </div>
         </div>
     </div>
 
@@ -720,6 +751,7 @@
             testFilter: 'ALL',
             chapterProgress: {},
             testScores: {},
+            testTopicChecks: {},
             streak: Array(30).fill(false),
             weakTopics: [],
             mistakes: []
@@ -738,15 +770,139 @@
             appState.testScores[t.id] = { score: '', completed: false };
         });
 
+        const STORAGE_KEY = 'the_650_project_state_v1';
+
+        function saveState() {
+            try {
+                const payload = {
+                    chapterProgress: appState.chapterProgress,
+                    testScores: appState.testScores,
+                    testTopicChecks: appState.testTopicChecks,
+                    streak: appState.streak,
+                    weakTopics: appState.weakTopics,
+                    mistakes: appState.mistakes,
+                    targetScore: document.getElementById('target-total-score')?.value || '680',
+                    motivationNote: document.getElementById('motivation-note')?.value || '',
+                    darkMode: document.documentElement.classList.contains('dark')
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Unable to persist state to localStorage:', err);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+
+                if (saved.chapterProgress) {
+                    Object.keys(saved.chapterProgress).forEach(chId => {
+                        if (appState.chapterProgress[chId]) {
+                            appState.chapterProgress[chId] = { ...appState.chapterProgress[chId], ...saved.chapterProgress[chId] };
+                        }
+                    });
+                }
+                if (saved.testScores) {
+                    Object.keys(saved.testScores).forEach(tId => {
+                        if (appState.testScores[tId]) {
+                            appState.testScores[tId] = { ...appState.testScores[tId], ...saved.testScores[tId] };
+                        }
+                    });
+                }
+                if (saved.testTopicChecks && typeof saved.testTopicChecks === 'object') {
+                    appState.testTopicChecks = saved.testTopicChecks;
+                }
+                if (Array.isArray(saved.streak) && saved.streak.length === 30) {
+                    appState.streak = saved.streak;
+                }
+                if (Array.isArray(saved.weakTopics)) {
+                    appState.weakTopics = saved.weakTopics;
+                }
+                if (Array.isArray(saved.mistakes)) {
+                    appState.mistakes = saved.mistakes;
+                }
+                if (saved.targetScore !== undefined && document.getElementById('target-total-score')) {
+                    document.getElementById('target-total-score').value = saved.targetScore;
+                }
+                if (saved.motivationNote !== undefined && document.getElementById('motivation-note')) {
+                    document.getElementById('motivation-note').value = saved.motivationNote;
+                }
+                if (saved.darkMode) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {
+                console.warn('Unable to load state from localStorage:', err);
+            }
+        }
+
+        function exportProgress() {
+            saveState();
+            const dataStr = localStorage.getItem(STORAGE_KEY) || '{}';
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'the-650-project-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Progress backup exported!');
+        }
+
+        function confirmResetProgress() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            Object.values(SYLLABUS).flat().forEach(ch => {
+                appState.chapterProgress[ch.id] = {
+                    lec: false, not: false, nc: false, pyq: false, dpp: false,
+                    tst: false, r1: false, r2: false, r3: false, score: ''
+                };
+            });
+            TEST_SCHEDULE.forEach(t => {
+                appState.testScores[t.id] = { score: '', completed: false };
+            });
+            appState.testTopicChecks = {};
+            appState.streak = Array(30).fill(false);
+            appState.weakTopics = [];
+            appState.mistakes = [];
+            document.getElementById('target-total-score').value = '680';
+            document.getElementById('motivation-note').value = '';
+
+            closeResetModal();
+            renderStreakGrid();
+            updateMetrics();
+            if (appState.activeTab === 'schedule') renderTestSeries();
+            if (['biology', 'chemistry', 'physics'].includes(appState.activeTab)) renderSubjectChapters();
+            if (appState.activeTab === 'logs') renderLogs();
+            showToast('All progress reset cleanly.');
+        }
+
         // ==========================================
         // 4. UI NAVIGATION, POMODORO & THEME TOGGLE
         // ==========================================
         const themeToggleBtn = document.getElementById('theme-toggle');
         themeToggleBtn.addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
+            saveState();
         });
 
-        // Built-in 50-Minute Study Sprint Timer
+        document.getElementById('target-total-score').addEventListener('change', saveState);
+        document.getElementById('motivation-note').addEventListener('input', saveState);
+
+        // Built-in Focus Sprint / Break Timer
+        let pomoIsBreak = false;
         let pomoSeconds = 50 * 60;
         let pomoInterval = null;
 
@@ -754,6 +910,19 @@
             const m = Math.floor(pomoSeconds / 60).toString().padStart(2, '0');
             const s = (pomoSeconds % 60).toString().padStart(2, '0');
             document.getElementById('pomo-display').textContent = `${m}:${s}`;
+            document.getElementById('pomo-mode-label').textContent = pomoIsBreak ? 'Break 10m' : 'Focus 50m';
+        }
+
+        function switchPomoMode() {
+            if (pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                document.getElementById('pomo-icon').className = 'fas fa-play';
+            }
+            pomoIsBreak = !pomoIsBreak;
+            pomoSeconds = (pomoIsBreak ? 10 : 50) * 60;
+            updatePomoDisplay();
+            showToast(pomoIsBreak ? 'Switched to 10-minute recharge break' : 'Switched to 50-minute focus sprint');
         }
 
         function togglePomodoro() {
@@ -772,7 +941,7 @@
                         clearInterval(pomoInterval);
                         pomoInterval = null;
                         icon.className = 'fas fa-play';
-                        showToast('50-minute focus sprint complete! Log a streak block!');
+                        showToast(pomoIsBreak ? 'Break over! Ready for next sprint!' : '50-minute focus sprint complete! Log a streak block!');
                     }
                 }, 1000);
             }
@@ -784,7 +953,7 @@
                 pomoInterval = null;
                 document.getElementById('pomo-icon').className = 'fas fa-play';
             }
-            pomoSeconds = 50 * 60;
+            pomoSeconds = (pomoIsBreak ? 10 : 50) * 60;
             updatePomoDisplay();
         }
 
@@ -866,6 +1035,7 @@
         function toggleStreak(idx) {
             appState.streak[idx] = !appState.streak[idx];
             renderStreakGrid();
+            saveState();
             if (appState.streak[idx]) showToast(`Session ${idx + 1} logged! Keep the streak alive!`);
         }
 
@@ -1119,11 +1289,164 @@
 
                         <!-- Chapter Test Score Input -->
                         <div class="flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                            <button type="button" onclick="toggleAllChapterSteps('${ch.id}')" title="${isMastered ? 'Clear all steps' : 'Mark all 9 steps complete'}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
+                                isMastered
+                                ? 'bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-slate-100 hover:bg-indigo-100 dark:bg-slate-850 dark:hover:bg-indigo-950/60 text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400'
+                            }">
+                                <i class="fas ${isMastered ? 'fa-rotate-left' : 'fa-check-double'} mr-1"></i>${isMastered ? 'Clear' : 'All'}
+                            </button>
                             <label class="text-[11px] font-semibold text-slate-400 lg:hidden">Chapter Test Score:</label>
                             <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-850 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
                                 <i class="fas fa-trophy text-amber-500 text-xs"></i>
                                 <input type="text" value="${prog.score}" onchange="updateChapterScore('${ch.id}', this.value)" placeholder="Score" class="w-14 bg-transparent font-mono text-xs font-bold text-center focus:outline-none">
                             </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleAllChapterSteps(chId) {
+            const prog = appState.chapterProgress[chId];
+            const allDone = STEPS.every(s => prog[s.key]);
+            STEPS.forEach(s => {
+                prog[s.key] = !allDone;
+            });
+            renderSubjectChapters();
+            updateMetrics();
+            saveState();
+            showToast(allDone ? 'Chapter steps cleared' : 'All 9 chapter steps completed!');
+        }
+
+        function toggleChapterStep(chId, stepKey) {
+            appState.chapterProgress[chId][stepKey] = !appState.chapterProgress[chId][stepKey];
+            renderSubjectChapters();
+            updateMetrics();
+            saveState();
+        }
+
+        function updateChapterScore(chId, val) {
+            appState.chapterProgress[chId].score = val;
+            saveState();
+            showToast('Chapter test score saved!');
+        }
+
+        // ==========================================
+        // 7. TEST SERIES ROADMAP (DATELESS)
+        // ==========================================
+        function filterTests(type, btnEl) {
+            appState.testFilter = type;
+            document.querySelectorAll('.test-filter-btn').forEach(btn => {
+                btn.className = 'test-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+            });
+            if (btnEl) {
+                btnEl.className = 'test-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm';
+            }
+            renderTestSeries();
+        }
+
+        function renderTestSeries() {
+            const container = document.getElementById('test-series-container');
+            container.innerHTML = '';
+
+            const query = (document.getElementById('test-search')?.value || '').trim().toLowerCase();
+
+            const filtered = TEST_SCHEDULE.filter(t => {
+                const matchesType = appState.testFilter === 'ALL' || t.type === appState.testFilter;
+                if (!matchesType) return false;
+                if (!query) return true;
+                const haystack = [
+                    t.title,
+                    t.subtitle,
+                    ...t.physics,
+                    ...t.chemistry,
+                    ...t.biology
+                ].join(' ').toLowerCase();
+                return haystack.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="rounded-3xl bg-white dark:bg-slate-900 p-10 text-center border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-400">No test milestones match your search or filter.</div>`;
+                return;
+            }
+
+            filtered.forEach(test => {
+                const record = appState.testScores[test.id] || { score: '', completed: false };
+                const checkedMap = appState.testTopicChecks[test.id] || {};
+                const totalTopics = test.physics.length + test.chemistry.length + test.biology.length;
+                const doneTopics = Object.values(checkedMap).filter(Boolean).length;
+                const topicPct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
+
+                const badgeColors = {
+                    MINOR: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+                    SEMI: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+                    MAJOR: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                }[test.type];
+
+                const renderTopicList = (subjectKey, topics, accentColor) => topics.map((item, idx) => {
+                    const topicKey = `${subjectKey}-${idx}`;
+                    const isChecked = !!checkedMap[topicKey];
+                    return `
+                        <button type="button" onclick="toggleTestTopic('${test.id}', '${subjectKey}', ${idx})"
+                            class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl transition-all border ${
+                                isChecked
+                                ? 'bg-slate-50 dark:bg-slate-800/80 border-emerald-300/70 dark:border-emerald-700/60 text-slate-400 dark:text-slate-500 line-through'
+                                : 'bg-slate-50/70 dark:bg-slate-850/70 border-transparent hover:border-slate-200 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200'
+                            }">
+                            <span class="mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center text-[9px] shrink-0 transition-colors ${
+                                isChecked
+                                ? 'bg-emerald-500 border-emerald-500 text-white'
+                                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-transparent'
+                            }">
+                                <i class="fas fa-check"></i>
+                            </span>
+                            <span class="text-xs leading-snug ${!isChecked ? `<span class="${accentColor} font-bold mr-1">•</span>` : ''}">${item}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = `rounded-3xl bg-white dark:bg-slate-900 border transition-all overflow-hidden relative ${
+                    record.completed ? 'border-emerald-400/70 dark:border-emerald-600/60' : 'border-slate-200/80 dark:border-slate-800'
+                }`;
+
+                card.innerHTML = `
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-3.5">
+                            <button onclick="toggleTestComplete('${test.id}')" class="w-8 h-8 rounded-xl border-2 flex items-center justify-center transition-all shrink-0 mt-0.5 sm:mt-0 ${
+                                record.completed 
+                                ? 'bg-emerald-500 border-emerald-500 text-white' 
+                                : 'border-slate-300 dark:border-slate-700 text-transparent hover:border-indigo-500'
+                            }">
+                                <i class="fas fa-check text-xs"></i>
+                            </button>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${badgeColors}">${test.type}</span>
+                                    <h3 class="font-extrabold text-base sm:text-lg">${test.title}</h3>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">${doneTopics}/${totalTopics} Topics</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${test.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 self-end sm:self-center">
+                            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-850 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                                <span class="text-[11px] font-semibold text-slate-400">Score:</span>
+                                <input type="number" min="0" max="720" value="${record.score}" onchange="updateTestScore('${test.id}', this.value)" placeholder="---" class="w-12 bg-transparent text-xs font-extrabold text-center focus:outline-none text-indigo-600 dark:text-indigo-400">
+                                <span class="text-[11px] text-slate-400">/720</span>
+                            </div>
+                            <button onclick="toggleSyllabusDrawer('${test.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <span>Syllabus</span>
+                                <i id="icon-${test.id}" class="fas fa-chevron-down text-[10px] transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="h-1 bg-slate-100 dark:bg-slate-850 w-full">
+                        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${topicPct}%"></div>
+                    </div>
                         </div>
                     </div>
                 `;
@@ -1164,11 +1487,37 @@
 
             filtered.forEach(test => {
                 const record = appState.testScores[test.id] || { score: '', completed: false };
+                const checkedMap = appState.testTopicChecks[test.id] || {};
+                const totalTopics = test.physics.length + test.chemistry.length + test.biology.length;
+                const doneTopics = Object.values(checkedMap).filter(Boolean).length;
+
                 const badgeColors = {
                     MINOR: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
                     SEMI: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
                     MAJOR: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
                 }[test.type];
+
+                const renderTopicList = (subjectKey, topics, accentColor) => topics.map((item, idx) => {
+                    const topicKey = `${subjectKey}-${idx}`;
+                    const isChecked = !!checkedMap[topicKey];
+                    return `
+                        <button type="button" onclick="toggleTestTopic('${test.id}', '${subjectKey}', ${idx})"
+                            class="w-full text-left flex items-start gap-2.5 p-2 rounded-xl transition-all border ${
+                                isChecked
+                                ? 'bg-slate-50 dark:bg-slate-800/80 border-emerald-300/70 dark:border-emerald-700/60 text-slate-400 dark:text-slate-500 line-through'
+                                : 'bg-slate-50/70 dark:bg-slate-850/70 border-transparent hover:border-slate-200 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200'
+                            }">
+                            <span class="mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center text-[9px] shrink-0 transition-colors ${
+                                isChecked
+                                ? 'bg-emerald-500 border-emerald-500 text-white'
+                                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-transparent'
+                            }">
+                                <i class="fas fa-check"></i>
+                            </span>
+                            <span class="text-xs leading-snug ${!isChecked ? `<span class="${accentColor} font-bold mr-1">•</span>` : ''}">${item}</span>
+                        </button>
+                    `;
+                }).join('');
 
                 const card = document.createElement('div');
                 card.className = `rounded-3xl bg-white dark:bg-slate-900 border transition-all overflow-hidden ${
@@ -1189,6 +1538,7 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${badgeColors}">${test.type}</span>
                                     <h3 class="font-extrabold text-base sm:text-lg">${test.title}</h3>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">${doneTopics}/${totalTopics} Topics</span>
                                 </div>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${test.subtitle}</p>
                             </div>
@@ -1212,36 +1562,54 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <!-- Physics -->
                             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                                     <i class="fas fa-atom"></i> Physics
                                 </div>
-                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                                    ${test.physics.map(item => `<li class="flex items-start gap-2"><span class="text-sky-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
-                                </ul>
+                                <div class="space-y-1.5">
+                                    ${renderTopicList('physics', test.physics, 'text-sky-500')}
+                                </div>
                             </div>
                             <!-- Chemistry -->
                             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                                     <i class="fas fa-flask"></i> Chemistry
                                 </div>
-                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                                    ${test.chemistry.map(item => `<li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
-                                </ul>
+                                <div class="space-y-1.5">
+                                    ${renderTopicList('chemistry', test.chemistry, 'text-amber-500')}
+                                </div>
                             </div>
                             <!-- Biology -->
                             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-                                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                                     <i class="fas fa-dna"></i> Biology
                                 </div>
-                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                                    ${test.biology.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">•</span><span>${item}</span></li>`).join('')}
-                                </ul>
+                                <div class="space-y-1.5">
+                                    ${renderTopicList('biology', test.biology, 'text-emerald-500')}
+                                </div>
                             </div>
                         </div>
                     </div>
                 `;
                 container.appendChild(card);
             });
+        }
+
+        function toggleTestTopic(testId, subjectKey, idx) {
+            if (!appState.testTopicChecks[testId]) {
+                appState.testTopicChecks[testId] = {};
+            }
+            const topicKey = `${subjectKey}-${idx}`;
+            const nextVal = !appState.testTopicChecks[testId][topicKey];
+            appState.testTopicChecks[testId][topicKey] = nextVal;
+            saveState();
+
+            const isOpen = !document.getElementById(`drawer-${testId}`)?.classList.contains('hidden');
+            renderTestSeries();
+            if (isOpen) {
+                document.getElementById(`drawer-${testId}`)?.classList.remove('hidden');
+                document.getElementById(`icon-${testId}`)?.classList.add('rotate-180');
+            }
+            if (nextVal) showToast('Topic checked off!');
         }
 
         function toggleSyllabusDrawer(id) {
@@ -1254,6 +1622,8 @@
         function toggleTestComplete(id) {
             if (!appState.testScores[id]) appState.testScores[id] = { score: '', completed: false };
             appState.testScores[id].completed = !appState.testScores[id].completed;
+            saveState();
+            updateMetrics();
             renderTestSeries();
             if (appState.testScores[id].completed) showToast(`${id} marked completed!`);
         }
@@ -1262,6 +1632,7 @@
             if (!appState.testScores[id]) appState.testScores[id] = { score: '', completed: true };
             appState.testScores[id].score = val;
             if (val) appState.testScores[id].completed = true;
+            saveState();
             updateMetrics();
             renderTestSeries();
             showToast(`${id} score logged: ${val}/720`);
@@ -1313,6 +1684,7 @@
             const pl = document.getElementById('weak-plan-input');
             appState.weakTopics.unshift({ id: Date.now(), chapter: ch.value, topic: top.value, plan: pl.value, fixed: false });
             ch.value = ''; top.value = ''; pl.value = '';
+            saveState();
             renderLogs();
             showToast('Weak topic added to fix list!');
         }
@@ -1320,11 +1692,13 @@
         function toggleWeakFixed(id) {
             const item = appState.weakTopics.find(x => x.id === id);
             if (item) item.fixed = !item.fixed;
+            saveState();
             renderLogs();
         }
 
         function deleteWeakTopic(id) {
             appState.weakTopics = appState.weakTopics.filter(x => x.id !== id);
+            saveState();
             renderLogs();
         }
 
@@ -1335,12 +1709,14 @@
             const co = document.getElementById('mistake-correct-input');
             appState.mistakes.unshift({ id: Date.now(), chapter: ch.value, wrong: wr.value, correct: co.value });
             ch.value = ''; wr.value = ''; co.value = '';
+            saveState();
             renderLogs();
             showToast('Saved to Mistake & Facts Vault!');
         }
 
         function deleteMistake(id) {
             appState.mistakes = appState.mistakes.filter(x => x.id !== id);
+            saveState();
             renderLogs();
         }
 
@@ -1348,6 +1724,7 @@
         // 9. INITIALIZATION
         // ==========================================
         window.onload = () => {
+            loadState();
             updatePomoDisplay();
             renderStreakGrid();
             updateMetrics();
